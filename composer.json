@@ -28,10 +28,10 @@
         "gnugat/redaktilo": "^2.0",
         "memio/memio": "^3.0",
         "memio/linter": "^3.0",
-        "memio/validator": "^3.0",
         "memio/model": "^3.0",
         "memio/pretty-printer": "^3.0",
         "memio/twig-template-engine": "^3.0",
+        "memio/validator": "^3.0",
         "php": "^8.0",
         "phpspec/phpspec": "^6.3",
         "symfony/event-dispatcher": "^5.0"

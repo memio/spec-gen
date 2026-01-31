@@ -38,14 +38,5 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-# Caching `composer install`, as long as composer.json doesn't change.
-COPY composer.json ./
-RUN composer install \
-    --no-cache \
-    --no-interaction \
-    --no-plugins \
-    --no-scripts \
-    --optimize-autoloader
-
-# Copy the remaining application files (excluding those listed in .dockerignore)
+# Copy the application files (excluding those listed in .dockerignore)
 COPY . .
