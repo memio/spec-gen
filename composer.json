@@ -30,7 +30,7 @@
         "memio/linter": "^3.0",
         "memio/model": "^3.0",
         "memio/pretty-printer": "^3.0",
-        "memio/twig-template-engine": "^3.0",
+        "memio/twig-template-engine": "^3.0.4",
         "memio/validator": "^3.0",
         "php": "^8.0",
         "phpspec/phpspec": "^6.3",
