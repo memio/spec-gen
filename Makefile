@@ -91,6 +91,9 @@ lib-init: ## First install / resetting (Docker build, up, etc)
 	@echo '  // Starting lib docker services...'
 	@$(MAKE) docker-init
 	@echo ''
+	@echo '  // Installing dependencies...'
+	@$(MAKE) composer-update
+	@echo ''
 	@echo '  [OK] Lib initialized'
 
 lib-qa: ## Runs full QA pipeline (composer-dump, cs-check, phpstan, rector-check, phpspec, phpunit)

@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 0.11.0: Memio 3, PHP 8.0
+
+Upgraded requirements:
+
+* Memio 3.0 (with memio/twig-template-engine 3.0.4)
+* PHP 8.0
+
 ## 0.10.1: phpspec 6.3, PHP 7.2 to 8.0
 
 Upgraded requirements:

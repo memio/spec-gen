@@ -4,7 +4,7 @@
 # PHP Dev Container
 # Utility Tools: PHP, bash, Composer
 ###
-FROM php:7.2-cli AS php_dev_container
+FROM php:8.0-cli AS php_dev_container
 
 # Composer environment variables:
 # * default user is superuser (root), so allow them
@@ -15,7 +15,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 
 # Update apt sources to use archived Debian repositories
 RUN sed -i 's/deb.debian.org/archive.debian.org/g' /etc/apt/sources.list \
-    && sed -i 's/security.debian.org/archive.debian.org/g' /etc/apt/sources.list \
+    && sed -i '/debian-security/d' /etc/apt/sources.list \
     && sed -i '/stretch-updates/d' /etc/apt/sources.list
 
 # Install dependencies:
@@ -38,14 +38,5 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-# Caching `composer install`, as long as composer.json doesn't change.
-COPY composer.json ./
-RUN composer install \
-    --no-cache \
-    --no-interaction \
-    --no-plugins \
-    --no-scripts \
-    --optimize-autoloader
-
-# Copy the remaining application files (excluding those listed in .dockerignore)
+# Copy the application files (excluding those listed in .dockerignore)
 COPY . .
