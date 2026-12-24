@@ -25,7 +25,7 @@ use PhpSpec\ObjectBehavior;
 class InsertMethodHandlerSpec extends ObjectBehavior
 {
     const METHOD_NAME = 'method';
-    const METHOD_PATTERN = '/^    public function method\(/';
+    const METHOD_PATTERN = '/^    [a-z ]*function method\(/';
     const GENERATED_CODE = '    public function method() { }';
 
     function let(Editor $editor, PrettyPrinter $prettyPrinter): void

@@ -35,7 +35,8 @@ class InsertMethodHandler implements CommandHandler
 
     public function handle(Command $command): void
     {
-        $methodPattern = '/^    public function '.$command->method->name.'\(/';
+        // It can also be static, when phpspec generated it as a named constructor
+        $methodPattern = '/^    [a-z ]*function '.$command->method->name.'\(/';
         if ($this->editor->hasBelow($command->file, $methodPattern, 0)) {
             return;
         }

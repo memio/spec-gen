@@ -53,6 +53,27 @@ class GenerateMethodTest extends GeneratorTestCase
     /**
      * @test
      */
+    public function it_does_not_insert_a_method_twice(): void
+    {
+        $filename = $this->getFixtureFilename();
+
+        $resource = $this->prophesize(Resource::class);
+        $resource->getSpecFilename()->willReturn($this->getSpecFilename());
+        $resource->getSrcFilename()->willReturn($filename);
+        $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
+        $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+
+        $this->methodGenerator->generate($resource->reveal(), [
+            'name' => 'myMethod',
+            'arguments' => [],
+        ]);
+
+        $this->assertExpectedCode($filename);
+    }
+
+    /**
+     * @test
+     */
     public function it_type_hints_arguments(): void
     {
         $filename = $this->getFixtureFilename();

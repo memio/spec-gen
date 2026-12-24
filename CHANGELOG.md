@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 0.12.0-alpha2: Tested on a real project
+
+* allowed nikic/php-parser 4.18, which other dependencies can require (e.g. psysh 0.11)
+* fixed methods inserted a second time when phpspec had already generated them as named constructors
+* return types are now also guessed from PHP functions, e.g. `shouldReturn(array_merge(...))`
+* return types are now the class rather than `object`, when an example gives the class
+  and another one uses the object's methods or properties
+
 ## 0.12.0-alpha1: Return types, promoted properties, strict types
 
 Generated code:

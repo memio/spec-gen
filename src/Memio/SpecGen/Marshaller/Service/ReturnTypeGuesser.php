@@ -136,7 +136,9 @@ class ReturnTypeGuesser
         } catch (Error) {
             return null;
         }
-        $traverser = new NodeTraverser(new NameResolver(), new ParentConnectingVisitor());
+        $traverser = new NodeTraverser();
+        $traverser->addVisitor(new NameResolver());
+        $traverser->addVisitor(new ParentConnectingVisitor());
 
         return (new NodeFinder())->findFirstInstanceOf($traverser->traverse($statements), Stmt\Class_::class);
     }
@@ -216,8 +218,9 @@ class ReturnTypeGuesser
     private function guessFromValue(Expr $value, Stmt\ClassMethod $example, Stmt\Class_ $specification): array
     {
         return match (true) {
-            $value instanceof Scalar\Int_ => ['int'],
-            $value instanceof Scalar\Float_, $value instanceof Expr\Cast\Double => ['float'],
+            // `LNumber` and `DNumber` are the names of `Int_` and `Float_` in nikic/php-parser 4
+            $value instanceof Scalar\Int_, $value instanceof Scalar\LNumber => ['int'],
+            $value instanceof Scalar\Float_, $value instanceof Scalar\DNumber, $value instanceof Expr\Cast\Double => ['float'],
             $value instanceof Scalar\MagicConst\Line, $value instanceof Expr\Cast\Int_ => ['int'],
             $value instanceof Scalar, $value instanceof Expr\BinaryOp\Concat, $value instanceof Expr\Cast\String_ => ['string'],
             $value instanceof Expr\Array_, $value instanceof Expr\Cast\Array_ => ['array'],
@@ -236,8 +239,23 @@ class ReturnTypeGuesser
             $value instanceof Expr\MethodCall
                 && $value->name instanceof Node\Identifier
                 && 'getwrappedobject' === $value->name->toLowerString() => $this->guessFromValue($value->var, $example, $specification),
+            $value instanceof Expr\FuncCall && $value->name instanceof Node\Name => $this->guessFromFunction($value->name),
             default => [],
         };
+    }
+
+    /**
+     * @return string[]
+     */
+    private function guessFromFunction(Node\Name $name): array
+    {
+        $function = $name->getLast();
+        $type = function_exists($function) ? (new \ReflectionFunction($function))->getReturnType() : null;
+        if ($type instanceof \ReflectionNamedType && !in_array($type->getName(), ['mixed', 'void', 'never'], true)) {
+            return $type->allowsNull() ? [$type->getName(), 'null'] : [$type->getName()];
+        }
+
+        return [];
     }
 
     /**
@@ -343,10 +361,11 @@ class ReturnTypeGuesser
     private function combine(array $types): string
     {
         $types = array_values(array_unique($types));
-        // PHP refuses types which are already included in another one
-        if (in_array('object', $types, true)) {
-            $types = array_values(array_filter($types, fn (string $type): bool => !$this->isObject($type)));
+        // `object` means that a method or property of the value is used, so if we also know its class then it's that one
+        if ([] !== array_filter($types, $this->isObject(...))) {
+            $types = array_values(array_diff($types, ['object']));
         }
+        // PHP refuses types which are already included in another one
         if (in_array('iterable', $types, true)) {
             $types = array_values(array_diff($types, ['array']));
         }

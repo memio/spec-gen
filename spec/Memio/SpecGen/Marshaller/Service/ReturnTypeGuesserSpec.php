@@ -125,6 +125,27 @@ class ReturnTypeGuesserSpec extends ObjectBehavior
         ), 'myMethod')->shouldReturn('int');
     }
 
+    function it_guesses_from_a_php_function(): void
+    {
+        $this->guess($this->specificationWith(
+            <<<'PHP'
+                $this->myMethod()->shouldReturn(array_merge(['a'], ['b']));
+                PHP,
+        ), 'myMethod')->shouldReturn('array');
+    }
+
+    function it_prefers_a_class_over_an_unknown_object(): void
+    {
+        $this->guess($this->specificationWith(
+            <<<'PHP'
+                $this->myMethod()->getName()->shouldReturn('Arthur');
+                PHP,
+            <<<'PHP'
+                $this->myMethod()->shouldHaveType(User::class);
+                PHP,
+        ), 'myMethod')->shouldReturn('Vendor\Project\User');
+    }
+
     function it_guesses_from_a_variable(): void
     {
         $this->guess($this->specificationWith(
@@ -253,7 +274,7 @@ class ReturnTypeGuesserSpec extends ObjectBehavior
             <<<'PHP'
                 $this->myMethod()->getName();
                 PHP,
-        ), 'myMethod')->shouldReturn('iterable|object');
+        ), 'myMethod')->shouldReturn('iterable|Vendor\Project\User');
     }
 
     function it_respects_the_return_type_of_magic_methods(): void
