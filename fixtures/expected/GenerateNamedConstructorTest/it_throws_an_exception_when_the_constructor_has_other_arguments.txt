@@ -1,0 +1,11 @@
+<?php
+
+namespace Vendor\Project;
+
+class MyClass
+{
+    public static function fromHeaders(array $argument): self
+    {
+        throw new \BadMethodCallException('Mismatch between the number of arguments of the factory method and constructor');
+    }
+}

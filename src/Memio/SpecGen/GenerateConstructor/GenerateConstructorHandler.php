@@ -14,12 +14,13 @@ declare(strict_types=1);
 namespace Memio\SpecGen\GenerateConstructor;
 
 use Memio\Model\File;
-use Memio\Model\FullyQualifiedName;
 use Memio\Model\Method;
 use Memio\Model\Objekt;
 use Memio\Model\Property;
+use Memio\Model\Type;
 use Memio\SpecGen\CommandBus\Command;
 use Memio\SpecGen\CommandBus\CommandHandler;
+use Memio\SpecGen\Marshaller\Service\ClassImporter;
 use Memio\SpecGen\Marshaller\VariableArgumentMarshaller;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
@@ -28,6 +29,7 @@ class GenerateConstructorHandler implements CommandHandler
     public function __construct(
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly VariableArgumentMarshaller $variableArgumentMarshaller,
+        private readonly ClassImporter $classImporter,
     ) {
     }
 
@@ -44,9 +46,7 @@ class GenerateConstructorHandler implements CommandHandler
         $arguments = $this->variableArgumentMarshaller->marshal($command->arguments);
         $assignments = [];
         foreach ($arguments as $argument) {
-            if ($argument->type->isObject()) {
-                $file->addFullyQualifiedName(new FullyQualifiedName($argument->type->getName()));
-            }
+            $argument->type = new Type($this->classImporter->import($file, $argument->type->getName()));
             $method->addArgument($argument);
             $hasProperty = property_exists($command->fullyQualifiedName, $argument->name);
             if (!$hasProperty && 'callable' !== $argument->type->getName()) {

@@ -16,6 +16,7 @@ namespace spec\Memio\SpecGen\GenerateMethod;
 use Memio\SpecGen\CommandBus\CommandHandler;
 use Memio\SpecGen\GenerateMethod\GeneratedMethod;
 use Memio\SpecGen\GenerateMethod\GenerateMethod;
+use Memio\SpecGen\Marshaller\Service\ClassImporter;
 use Memio\SpecGen\Marshaller\Service\ReturnTypeGuesser;
 use Memio\SpecGen\Marshaller\VariableArgumentMarshaller;
 use PhpSpec\ObjectBehavior;
@@ -31,7 +32,7 @@ class GenerateMethodHandlerSpec extends ObjectBehavior
 
     function let(EventDispatcherInterface $eventDispatcher, VariableArgumentMarshaller $variableArgumentMarshaller, ReturnTypeGuesser $returnTypeGuesser): void
     {
-        $this->beConstructedWith($eventDispatcher, $variableArgumentMarshaller, $returnTypeGuesser);
+        $this->beConstructedWith($eventDispatcher, $variableArgumentMarshaller, $returnTypeGuesser, new ClassImporter());
     }
 
     function it_is_a_command_handler(): void

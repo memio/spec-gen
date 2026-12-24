@@ -1,0 +1,13 @@
+<?php
+
+namespace Vendor\Project;
+
+use Vendor\Other\DateTimeInterface;
+use DateTimeInterface as BaseDateTimeInterface;
+
+class MyClass
+{
+    public function myMethod(BaseDateTimeInterface $dateTime): mixed
+    {
+    }
+}

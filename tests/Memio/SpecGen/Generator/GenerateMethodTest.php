@@ -181,4 +181,27 @@ class GenerateMethodTest extends GeneratorTestCase
 
         $this->assertExpectedCode($filename);
     }
+
+    /**
+     * @test
+     */
+    public function it_gives_an_alias_to_classes_with_the_same_name(): void
+    {
+        $filename = $this->getFixtureFilename();
+
+        $resource = $this->prophesize(Resource::class);
+        $resource->getSpecFilename()->willReturn($this->getSpecFilename());
+        $resource->getSrcFilename()->willReturn($filename);
+        $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
+        $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+
+        $this->methodGenerator->generate($resource->reveal(), [
+            'name' => 'myMethod',
+            'arguments' => [
+                new \DateTime(),
+            ],
+        ]);
+
+        $this->assertExpectedCode($filename);
+    }
 }

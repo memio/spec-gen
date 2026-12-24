@@ -1,0 +1,11 @@
+<?php
+
+namespace Vendor\Project;
+
+class MyClass
+{
+    public static function fromRow(string $argument1, int $argument2): self
+    {
+        return new self($argument1, $argument2);
+    }
+}

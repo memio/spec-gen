@@ -14,12 +14,12 @@ declare(strict_types=1);
 namespace Memio\SpecGen\GenerateMethod;
 
 use Memio\Model\File;
-use Memio\Model\FullyQualifiedName;
 use Memio\Model\Method;
 use Memio\Model\Objekt;
 use Memio\Model\Type;
 use Memio\SpecGen\CommandBus\Command;
 use Memio\SpecGen\CommandBus\CommandHandler;
+use Memio\SpecGen\Marshaller\Service\ClassImporter;
 use Memio\SpecGen\Marshaller\Service\ReturnTypeGuesser;
 use Memio\SpecGen\Marshaller\VariableArgumentMarshaller;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -30,6 +30,7 @@ class GenerateMethodHandler implements CommandHandler
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly VariableArgumentMarshaller $variableArgumentMarshaller,
         private readonly ReturnTypeGuesser $returnTypeGuesser,
+        private readonly ClassImporter $classImporter,
     ) {
     }
 
@@ -49,25 +50,15 @@ class GenerateMethodHandler implements CommandHandler
         ;
         $arguments = $this->variableArgumentMarshaller->marshal($command->arguments);
         foreach ($arguments as $argument) {
-            $this->addUseStatements($file, $argument->type);
+            $argument->type = new Type($this->classImporter->import($file, $argument->type->getName()));
             $method->addArgument($argument);
         }
         $returnType = $this->returnTypeGuesser->guess($command->specFileName, $command->methodName);
-        $this->addUseStatements($file, new Type($returnType));
-        $method->setReturnType($returnType);
+        $method->setReturnType($this->classImporter->import($file, $returnType));
         $generatedMethod = new GeneratedMethod($file);
         $this->eventDispatcher->dispatch(
             $generatedMethod,
             GeneratedMethod::EVENT_NAME,
         );
-    }
-
-    private function addUseStatements(File $file, Type $type): void
-    {
-        foreach ([] === $type->types ? [$type] : $type->types as $type) {
-            if ($type->isObject()) {
-                $file->addFullyQualifiedName(new FullyQualifiedName($type->getName()));
-            }
-        }
     }
 }

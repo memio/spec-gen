@@ -12,6 +12,10 @@ This extension for [phpspec](http://phpspec.net/) provides a powerful code gener
 * constructor generation, same as method except:
     * it inserts constructor at the begining of the class
     * it promotes arguments to `private readonly` properties
+* named constructor generation (`beConstructedThrough()`), same as method except:
+    * its return type is `self`
+    * it creates the object with its arguments, if the constructor requires as many
+* it imports classes with an alias, when their short name is already used in the file
 * class generation, with `declare(strict_types=1)`
 
 > **Note**: SpecGen uses your phpspec template for classes if you have one,

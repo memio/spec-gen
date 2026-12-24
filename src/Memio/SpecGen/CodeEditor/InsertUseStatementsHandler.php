@@ -34,6 +34,9 @@ class InsertUseStatementsHandler implements CommandHandler
     {
         foreach ($command->fullyQualifiedNames as $fullyQualifiedName) {
             $escapedFullyQualifiedClassName = addslashes($fullyQualifiedName->fullyQualifiedName);
+            if ($fullyQualifiedName->hasAlias()) {
+                $escapedFullyQualifiedClassName .= ' as '.$fullyQualifiedName->alias;
+            }
             if (!$this->editor->hasBelow($command->file, "/^use $escapedFullyQualifiedClassName;$/", 0)) {
                 $this->insertUseStatementHandler->handle(new InsertUseStatement($command->file, $fullyQualifiedName));
             }

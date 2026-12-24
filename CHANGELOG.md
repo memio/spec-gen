@@ -4,6 +4,9 @@
 
 * allowed nikic/php-parser 4.18, which other dependencies can require (e.g. psysh 0.11)
 * fixed methods inserted a second time when phpspec had already generated them as named constructors
+* added argument types and `: self` to generated named constructors (`beConstructedThrough()`)
+* classes with the same short name are now imported with an alias,
+  e.g. `use Vendor\Other\MyClass as OtherMyClass;`
 * return types are now also guessed from PHP functions, e.g. `shouldReturn(array_merge(...))`
 * return types are now the class rather than `object`, when an example gives the class
   and another one uses the object's methods or properties
