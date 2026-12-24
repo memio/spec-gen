@@ -19,258 +19,258 @@ class ReturnTypeGuesserSpec extends ObjectBehavior
 {
     private string $specFilename = '';
 
-    function letGo()
+    function letGo(): void
     {
         if (is_file($this->specFilename)) {
             unlink($this->specFilename);
         }
     }
 
-    function it_guesses_from_a_string()
+    function it_guesses_from_a_string(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldReturn('Arthur');
-            PHP,
+                $this->myMethod()->shouldReturn('Arthur');
+                PHP,
         ), 'myMethod')->shouldReturn('string');
     }
 
-    function it_guesses_from_an_integer()
+    function it_guesses_from_an_integer(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldBe(-42);
-            PHP,
+                $this->myMethod()->shouldBe(-42);
+                PHP,
         ), 'myMethod')->shouldReturn('int');
     }
 
-    function it_guesses_from_a_float()
+    function it_guesses_from_a_float(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldBeApproximately(1.5, 0.1);
-            PHP,
+                $this->myMethod()->shouldBeApproximately(1.5, 0.1);
+                PHP,
         ), 'myMethod')->shouldReturn('float');
     }
 
-    function it_guesses_from_a_boolean()
+    function it_guesses_from_a_boolean(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldBe(true);
-            PHP,
+                $this->myMethod()->shouldBe(true);
+                PHP,
         ), 'myMethod')->shouldReturn('bool');
     }
 
-    function it_guesses_from_an_array()
+    function it_guesses_from_an_array(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldHaveCount(2);
-            PHP,
+                $this->myMethod()->shouldHaveCount(2);
+                PHP,
         ), 'myMethod')->shouldReturn('array');
     }
 
-    function it_guesses_from_a_type_matcher()
+    function it_guesses_from_a_type_matcher(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldBeString();
-            PHP,
+                $this->myMethod()->shouldBeString();
+                PHP,
         ), 'myMethod')->shouldReturn('string');
     }
 
-    function it_guesses_from_a_class_name()
+    function it_guesses_from_a_class_name(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldHaveType(User::class);
-            PHP,
+                $this->myMethod()->shouldHaveType(User::class);
+                PHP,
         ), 'myMethod')->shouldReturn('Vendor\Project\User');
     }
 
-    function it_guesses_from_a_new_object()
+    function it_guesses_from_a_new_object(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldBeLike(new \DateTime('now'));
-            PHP,
+                $this->myMethod()->shouldBeLike(new \DateTime('now'));
+                PHP,
         ), 'myMethod')->shouldReturn('DateTime');
     }
 
-    function it_guesses_from_a_collaborator()
+    function it_guesses_from_a_collaborator(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldReturn($user);
-            PHP,
+                $this->myMethod()->shouldReturn($user);
+                PHP,
         ), 'myMethod')->shouldReturn('Vendor\Project\User');
     }
 
-    function it_guesses_from_a_collaborator_from_let()
+    function it_guesses_from_a_collaborator_from_let(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldReturn($clock);
-            PHP,
+                $this->myMethod()->shouldReturn($clock);
+                PHP,
         ), 'myMethod')->shouldReturn('Vendor\Project\Clock');
     }
 
-    function it_guesses_from_a_constant()
+    function it_guesses_from_a_constant(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldReturn(self::LIMIT);
-            PHP,
+                $this->myMethod()->shouldReturn(self::LIMIT);
+                PHP,
         ), 'myMethod')->shouldReturn('int');
     }
 
-    function it_guesses_from_a_variable()
+    function it_guesses_from_a_variable(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $expected = ['a'];
-            $this->myMethod()->shouldReturn($expected);
-            PHP,
+                $expected = ['a'];
+                $this->myMethod()->shouldReturn($expected);
+                PHP,
         ), 'myMethod')->shouldReturn('array');
     }
 
-    function it_guesses_from_the_object_itself()
+    function it_guesses_from_the_object_itself(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldReturn($this);
-            PHP,
+                $this->myMethod()->shouldReturn($this);
+                PHP,
         ), 'myMethod')->shouldReturn('static');
     }
 
-    function it_guesses_from_a_value_put_in_a_variable()
+    function it_guesses_from_a_value_put_in_a_variable(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $result = $this->myMethod();
-            $result->shouldBe('Arthur');
-            PHP,
+                $result = $this->myMethod();
+                $result->shouldBe('Arthur');
+                PHP,
         ), 'myMethod')->shouldReturn('string');
     }
 
-    function it_guesses_from_an_object_whose_methods_are_called()
+    function it_guesses_from_an_object_whose_methods_are_called(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->getName()->shouldReturn('Arthur');
-            PHP,
+                $this->myMethod()->getName()->shouldReturn('Arthur');
+                PHP,
         ), 'myMethod')->shouldReturn('object');
     }
 
-    function it_guesses_from_nothing()
+    function it_guesses_from_nothing(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod();
-            PHP,
+                $this->myMethod();
+                PHP,
         ), 'myMethod')->shouldReturn('void');
     }
 
-    function it_guesses_from_only_an_exception()
+    function it_guesses_from_only_an_exception(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->shouldThrow(\Exception::class)->duringMyMethod();
-            PHP,
+                $this->shouldThrow(\Exception::class)->duringMyMethod();
+                PHP,
         ), 'myMethod')->shouldReturn('void');
     }
 
-    function it_guesses_from_something_unknown()
+    function it_guesses_from_something_unknown(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldNotReturn('Arthur');
-            PHP,
+                $this->myMethod()->shouldNotReturn('Arthur');
+                PHP,
         ), 'myMethod')->shouldReturn('mixed');
     }
 
-    function it_guesses_from_only_null()
+    function it_guesses_from_only_null(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldReturn(null);
-            PHP,
+                $this->myMethod()->shouldReturn(null);
+                PHP,
         ), 'myMethod')->shouldReturn('mixed');
     }
 
-    function it_makes_the_type_nullable_when_an_example_expects_null()
+    function it_makes_the_type_nullable_when_an_example_expects_null(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldReturn($user);
-            PHP,
+                $this->myMethod()->shouldReturn($user);
+                PHP,
             <<<'PHP'
-            $this->myMethod()->shouldReturn(null);
-            PHP,
+                $this->myMethod()->shouldReturn(null);
+                PHP,
         ), 'myMethod')->shouldReturn('?Vendor\Project\User');
     }
 
-    function it_makes_a_union_when_examples_disagree()
+    function it_makes_a_union_when_examples_disagree(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldReturn('Arthur');
-            PHP,
+                $this->myMethod()->shouldReturn('Arthur');
+                PHP,
             <<<'PHP'
-            $this->myMethod()->shouldReturn(42);
-            PHP,
+                $this->myMethod()->shouldReturn(42);
+                PHP,
             <<<'PHP'
-            $this->myMethod()->shouldReturn(null);
-            PHP,
+                $this->myMethod()->shouldReturn(null);
+                PHP,
         ), 'myMethod')->shouldReturn('string|int|null');
     }
 
-    function it_ignores_examples_without_expectation_when_others_have_some()
+    function it_ignores_examples_without_expectation_when_others_have_some(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod();
-            PHP,
+                $this->myMethod();
+                PHP,
             <<<'PHP'
-            $this->myMethod()->shouldReturn('Arthur');
-            PHP,
+                $this->myMethod()->shouldReturn('Arthur');
+                PHP,
         ), 'myMethod')->shouldReturn('string');
     }
 
-    function it_avoids_types_already_included_in_others()
+    function it_avoids_types_already_included_in_others(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->myMethod()->shouldReturn([]);
-            PHP,
+                $this->myMethod()->shouldReturn([]);
+                PHP,
             <<<'PHP'
-            $this->myMethod()->shouldIterateAs([]);
-            PHP,
+                $this->myMethod()->shouldIterateAs([]);
+                PHP,
             <<<'PHP'
-            $this->myMethod()->shouldReturn($user);
-            PHP,
+                $this->myMethod()->shouldReturn($user);
+                PHP,
             <<<'PHP'
-            $this->myMethod()->getName();
-            PHP,
+                $this->myMethod()->getName();
+                PHP,
         ), 'myMethod')->shouldReturn('iterable|object');
     }
 
-    function it_respects_the_return_type_of_magic_methods()
+    function it_respects_the_return_type_of_magic_methods(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
-            $this->__toString();
-            PHP,
+                $this->__toString();
+                PHP,
         ), '__toString')->shouldReturn('string');
     }
 
-    function it_cannot_guess_from_a_missing_specification()
+    function it_cannot_guess_from_a_missing_specification(): void
     {
         $this->guess('/tmp/does_not_exist.php', 'myMethod')->shouldReturn('mixed');
     }
 
-    function it_cannot_guess_from_an_invalid_specification()
+    function it_cannot_guess_from_an_invalid_specification(): void
     {
         $this->guess($this->specificationWith('$this->('), 'myMethod')->shouldReturn('mixed');
     }

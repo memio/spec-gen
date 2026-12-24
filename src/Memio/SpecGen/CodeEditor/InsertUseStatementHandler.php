@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -21,11 +23,9 @@ class InsertUseStatementHandler implements CommandHandler
     public const NAME_SPACE = '/^namespace /';
     public const USE_STATEMENT = '/^use /';
 
-    private $editor;
-
-    public function __construct(Editor $editor)
-    {
-        $this->editor = $editor;
+    public function __construct(
+        private readonly Editor $editor,
+    ) {
     }
 
     public function supports(Command $command): bool

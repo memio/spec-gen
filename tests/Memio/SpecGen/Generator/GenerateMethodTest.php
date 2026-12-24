@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -30,7 +32,7 @@ class GenerateMethodTest extends GeneratorTestCase
     /**
      * @test
      */
-    public function it_inserts_method_at_the_end_of_the_class()
+    public function it_inserts_method_at_the_end_of_the_class(): void
     {
         $filename = $this->getFixtureFilename();
 
@@ -51,7 +53,7 @@ class GenerateMethodTest extends GeneratorTestCase
     /**
      * @test
      */
-    public function it_type_hints_arguments()
+    public function it_type_hints_arguments(): void
     {
         $filename = $this->getFixtureFilename();
 
@@ -76,7 +78,7 @@ class GenerateMethodTest extends GeneratorTestCase
     /**
      * @test
      */
-    public function it_type_hints_the_returned_value()
+    public function it_type_hints_the_returned_value(): void
     {
         $filename = $this->getFixtureFilename();
 
@@ -97,7 +99,7 @@ class GenerateMethodTest extends GeneratorTestCase
     /**
      * @test
      */
-    public function it_names_object_argument_after_their_type()
+    public function it_names_object_argument_after_their_type(): void
     {
         $filename = $this->getFixtureFilename();
 
@@ -120,7 +122,7 @@ class GenerateMethodTest extends GeneratorTestCase
     /**
      * @test
      */
-    public function it_prevents_methods_to_be_longer_than_120_characters()
+    public function it_prevents_methods_to_be_longer_than_120_characters(): void
     {
         $filename = $this->getFixtureFilename();
 
@@ -141,7 +143,7 @@ class GenerateMethodTest extends GeneratorTestCase
     /**
      * @test
      */
-    public function it_prevents_methods_to_use_a_special_class_name()
+    public function it_prevents_methods_to_use_a_special_class_name(): void
     {
         $filename = $this->getFixtureFilename();
 

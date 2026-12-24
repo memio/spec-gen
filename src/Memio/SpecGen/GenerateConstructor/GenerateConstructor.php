@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -29,7 +31,7 @@ class GenerateConstructor implements Command
         string $fileName,
         string $fullyQualifiedName,
         string $methodName,
-        array $arguments
+        array $arguments,
     ) {
         $this->fileName = $fileName;
         $this->fullyQualifiedName = $fullyQualifiedName;

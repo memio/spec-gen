@@ -26,11 +26,11 @@
     },
     "require": {
         "gnugat/redaktilo": "^2.1",
-        "memio/memio": "^4.0.0-alpha3",
+        "memio/memio": "^4.0.0-alpha4",
         "memio/linter": "^4.0.0-alpha3",
         "memio/model": "^4.0.0-alpha4",
         "memio/pretty-printer": "^4.0.0-alpha3",
-        "memio/twig-template-engine": "^4.0.0-alpha3",
+        "memio/twig-template-engine": "^4.0.0-alpha4",
         "memio/validator": "^4.0.0-alpha3",
         "nikic/php-parser": "^5.0",
         "php": "^8.1",
@@ -38,10 +38,11 @@
         "symfony/event-dispatcher": "^5.4 || ^6.4 || ^7.4"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^2.19.3",
-        "phpstan/phpstan": "1.12.32",
+        "friendsofphp/php-cs-fixer": "^3.88",
+        "phpspec/prophecy-phpunit": "^2.0",
+        "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^9.6",
-        "rector/rector": "^1.2.10",
+        "rector/rector": "^2.3",
         "rector/swiss-knife": "^2.3"
     },
     "config": {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -21,12 +23,12 @@ class VariableArgumentMarshallerSpec extends ObjectBehavior
     const ARGUMENT_TYPE = 'DateTimeInterface';
     const ARGUMENT_NAME = 'dateTime';
 
-    function let(NameGuesser $nameGuesser, TypeGuesser $typeGuesser)
+    function let(NameGuesser $nameGuesser, TypeGuesser $typeGuesser): void
     {
         $this->beConstructedWith($nameGuesser, $typeGuesser);
     }
 
-    function it_converts_array_of_variables_into_array_of_arguments(NameGuesser $nameGuesser, TypeGuesser $typeGuesser)
+    function it_converts_array_of_variables_into_array_of_arguments(NameGuesser $nameGuesser, TypeGuesser $typeGuesser): void
     {
         $variable = new \DateTime();
         $variables = [$variable];

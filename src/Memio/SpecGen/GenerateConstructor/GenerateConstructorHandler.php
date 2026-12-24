@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -23,27 +25,10 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 class GenerateConstructorHandler implements CommandHandler
 {
-    private const NON_OBJECT_TYPES = [
-        'string',
-        'bool',
-        'int',
-        'double',
-        'callable',
-        'resource',
-        'array',
-        'null',
-        'mixed',
-    ];
-
-    private $eventDispatcher;
-    private $variableArgumentMarshaller;
-
     public function __construct(
-        EventDispatcherInterface $eventDispatcher,
-        VariableArgumentMarshaller $variableArgumentMarshaller
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly VariableArgumentMarshaller $variableArgumentMarshaller,
     ) {
-        $this->eventDispatcher = $eventDispatcher;
-        $this->variableArgumentMarshaller = $variableArgumentMarshaller;
     }
 
     public function supports(Command $command): bool
@@ -57,36 +42,29 @@ class GenerateConstructorHandler implements CommandHandler
         $object = (new Objekt($command->fullyQualifiedName))->addMethod($method);
         $file = (new File($command->fileName))->setStructure($object);
         $arguments = $this->variableArgumentMarshaller->marshal($command->arguments);
+        $assignments = [];
         foreach ($arguments as $argument) {
-            $argumentType = $argument->type->name;
-            $argumentName = $argument->name;
-            $fullyQualifiedName = new FullyQualifiedName($argumentType);
-            if ($this->shouldAddUseStatement($file, $fullyQualifiedName)) {
-                $file->addFullyQualifiedName($fullyQualifiedName);
+            if ($argument->type->isObject()) {
+                $file->addFullyQualifiedName(new FullyQualifiedName($argument->type->getName()));
             }
-            $object->addProperty(new Property($argumentName));
             $method->addArgument($argument);
-            $body = $method->body;
-            if (!empty($body)) {
-                $body .= "\n";
+            $hasProperty = property_exists($command->fullyQualifiedName, $argument->name);
+            if (!$hasProperty && 'callable' !== $argument->type->getName()) {
+                $argument->makePrivate()->makeReadonly();
+
+                continue;
             }
-            $body .= '        $this->'.$argumentName.' = $'.$argumentName.';';
-            $method->setBody($body);
+            // PHP allows neither redeclaring a property by promoting it, nor properties of type `callable`
+            if (!$hasProperty) {
+                $object->addProperty((new Property($argument->name))->setType('mixed')->makeReadonly());
+            }
+            $assignments[] = '        $this->'.$argument->name.' = $'.$argument->name.';';
         }
+        $method->setBody(implode("\n", $assignments));
         $generatedConstructor = new GeneratedConstructor($file);
         $this->eventDispatcher->dispatch(
             $generatedConstructor,
-            GeneratedConstructor::EVENT_NAME
+            GeneratedConstructor::EVENT_NAME,
         );
-    }
-
-    private function shouldAddUseStatement(File $file, FullyQualifiedName $fullyQualifiedName): bool
-    {
-        $type = $fullyQualifiedName->fullyQualifiedName;
-        if (in_array($type, self::NON_OBJECT_TYPES, true)) {
-            return false;
-        }
-
-        return true;
     }
 }

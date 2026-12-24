@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -27,17 +29,17 @@ class GenerateMethodHandlerSpec extends ObjectBehavior
     const METHOD_NAME = 'myMethod';
     const SPEC_FILE_NAME = 'spec/Vendor/Project/MyClassSpec.php';
 
-    function let(EventDispatcherInterface $eventDispatcher, VariableArgumentMarshaller $variableArgumentMarshaller, ReturnTypeGuesser $returnTypeGuesser)
+    function let(EventDispatcherInterface $eventDispatcher, VariableArgumentMarshaller $variableArgumentMarshaller, ReturnTypeGuesser $returnTypeGuesser): void
     {
         $this->beConstructedWith($eventDispatcher, $variableArgumentMarshaller, $returnTypeGuesser);
     }
 
-    function it_is_a_command_handler()
+    function it_is_a_command_handler(): void
     {
         $this->shouldImplement(CommandHandler::class);
     }
 
-    function it_supports_generate_method_commands(GenerateMethod $command)
+    function it_supports_generate_method_commands(GenerateMethod $command): void
     {
         $this->supports($command)->shouldBe(true);
     }
@@ -45,8 +47,8 @@ class GenerateMethodHandlerSpec extends ObjectBehavior
     function it_builds_a_memio_method_model(
         EventDispatcherInterface $eventDispatcher,
         VariableArgumentMarshaller $variableArgumentMarshaller,
-        ReturnTypeGuesser $returnTypeGuesser
-    ) {
+        ReturnTypeGuesser $returnTypeGuesser,
+    ): void {
         $variableArguments = [];
         $command = new GenerateMethod(self::FILE_NAME, self::CLASS_NAME, self::METHOD_NAME, $variableArguments, self::SPEC_FILE_NAME);
 
@@ -61,7 +63,7 @@ class GenerateMethodHandlerSpec extends ObjectBehavior
         });
         $eventDispatcher->dispatch(
             $generatedMethod,
-            GeneratedMethod::EVENT_NAME
+            GeneratedMethod::EVENT_NAME,
         )->shouldBeCalled();
 
         $this->handle($command);

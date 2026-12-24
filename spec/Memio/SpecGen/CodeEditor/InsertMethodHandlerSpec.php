@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -26,17 +28,17 @@ class InsertMethodHandlerSpec extends ObjectBehavior
     const METHOD_PATTERN = '/^    public function method\(/';
     const GENERATED_CODE = '    public function method() { }';
 
-    function let(Editor $editor, PrettyPrinter $prettyPrinter)
+    function let(Editor $editor, PrettyPrinter $prettyPrinter): void
     {
         $this->beConstructedWith($editor, $prettyPrinter);
     }
 
-    function it_is_a_command_handler()
+    function it_is_a_command_handler(): void
     {
         $this->shouldImplement(CommandHandler::class);
     }
 
-    function it_supports_insert_method_command(InsertMethod $insertMethod)
+    function it_supports_insert_method_command(InsertMethod $insertMethod): void
     {
         $this->supports($insertMethod)->shouldBe(true);
     }
@@ -44,8 +46,8 @@ class InsertMethodHandlerSpec extends ObjectBehavior
     function it_does_not_insert_a_method_twice(
         Editor $editor,
         File $file,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $method = new Method(self::METHOD_NAME);
         $insertMethod = new InsertMethod($file->getWrappedObject(), $method);
 
@@ -58,8 +60,8 @@ class InsertMethodHandlerSpec extends ObjectBehavior
     function it_inserts_method_in_empty_class(
         Editor $editor,
         File $file,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $method = new Method(self::METHOD_NAME);
         $insertMethod = new InsertMethod($file->getWrappedObject(), $method);
 
@@ -76,8 +78,8 @@ class InsertMethodHandlerSpec extends ObjectBehavior
     function it_inserts_method_in_class_with_stuff(
         Editor $editor,
         File $file,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $method = new Method(self::METHOD_NAME);
         $insertMethod = new InsertMethod($file->getWrappedObject(), $method);
 

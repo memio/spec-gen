@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -22,17 +24,17 @@ use PhpSpec\ObjectBehavior;
 
 class InsertPropertyHandlerSpec extends ObjectBehavior
 {
-    function let(Editor $editor, PrettyPrinter $prettyPrinter)
+    function let(Editor $editor, PrettyPrinter $prettyPrinter): void
     {
         $this->beConstructedWith($editor, $prettyPrinter);
     }
 
-    function it_is_a_command_handler()
+    function it_is_a_command_handler(): void
     {
         $this->shouldImplement(CommandHandler::class);
     }
 
-    function it_supports_insert_property_command(InsertProperty $insertProperty)
+    function it_supports_insert_property_command(InsertProperty $insertProperty): void
     {
         $this->supports($insertProperty)->shouldBe(true);
     }
@@ -40,8 +42,8 @@ class InsertPropertyHandlerSpec extends ObjectBehavior
     function it_does_not_insert_a_property_twice(
         Editor $editor,
         File $file,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $property = new Property('property');
         $insertProperty = new InsertProperty($file->getWrappedObject(), $property);
 
@@ -54,8 +56,8 @@ class InsertPropertyHandlerSpec extends ObjectBehavior
     function it_inserts_property_in_empty_class(
         Editor $editor,
         File $file,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $property = new Property('property');
         $insertProperty = new InsertProperty($file->getWrappedObject(), $property);
 
@@ -74,8 +76,8 @@ class InsertPropertyHandlerSpec extends ObjectBehavior
     function it_inserts_property_in_class_with_properties(
         Editor $editor,
         File $file,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $property = new Property('property');
         $insertProperty = new InsertProperty($file->getWrappedObject(), $property);
 
@@ -96,8 +98,8 @@ class InsertPropertyHandlerSpec extends ObjectBehavior
     function it_inserts_property_in_class_with_constants(
         Editor $editor,
         File $file,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $property = new Property('property');
         $insertProperty = new InsertProperty($file->getWrappedObject(), $property);
 
@@ -118,8 +120,8 @@ class InsertPropertyHandlerSpec extends ObjectBehavior
     function it_inserts_property_in_class_with_methods(
         Editor $editor,
         File $file,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $property = new Property('property');
         $insertProperty = new InsertProperty($file->getWrappedObject(), $property);
 

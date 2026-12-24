@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -11,6 +13,7 @@
 
 namespace Memio\SpecGen\GenerateConstructor;
 
+use Memio\Model\Argument;
 use PhpSpec\IO\IO;
 
 /**
@@ -22,26 +25,30 @@ use PhpSpec\IO\IO;
  */
 class LogGeneratedConstructorListener
 {
-    private $io;
-
-    public function __construct(IO $io)
-    {
-        $this->io = $io;
+    public function __construct(
+        private readonly IO $io,
+    ) {
     }
 
     public function onGeneratedConstructor(
-        GeneratedConstructor $generatedConstructor
+        GeneratedConstructor $generatedConstructor,
     ): void {
         $object = $generatedConstructor->file->structure;
         $className = $object->fullyQualifiedName->name;
-        $propertiesCount = count($object->properties);
+        $constructor = $object->methods[0];
+        $promotedArguments = array_filter(
+            $constructor->arguments,
+            static fn (Argument $argument): bool => $argument->isPromoted(),
+        );
+        $propertiesCount = count($object->properties) + count($promotedArguments);
 
         $propertiesWord = (1 === $propertiesCount ? 'property' : 'properties');
-        $this->io->write(<<<OUTPUT
+        $this->io->write(
+            <<<OUTPUT
 
-  <info>Generated <value>$propertiesCount</value> $propertiesWord for <value>$className</value>, with its constructor</info>
+                  <info>Generated <value>$propertiesCount</value> $propertiesWord for <value>$className</value>, with its constructor</info>
 
-OUTPUT
+                OUTPUT
         );
     }
 }

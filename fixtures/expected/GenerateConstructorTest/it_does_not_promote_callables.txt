@@ -1,0 +1,15 @@
+<?php
+
+namespace Vendor\Project;
+
+class MyClass
+{
+    private readonly mixed $argument1;
+
+    public function __construct(
+        callable $argument1,
+        private readonly int $argument2
+    ) {
+        $this->argument1 = $argument1;
+    }
+}

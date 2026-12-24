@@ -5,23 +5,30 @@ This extension for [phpspec](http://phpspec.net/) provides a powerful code gener
 * method generation:
     * it inserts method at the end of the class
     * it typehints arguments (uses interface when possible)
+    * it adds a return type, guessed from what the examples expect
     * it names object arguments after their type (strips `Interface` suffix from names)
     * it names scalar arguments after a generic name (`argument`)
     * it adds number on names that could collide (e.g. `$argument1, $argument2`)
 * constructor generation, same as method except:
     * it inserts constructor at the begining of the class
-    * it inserts properties with initialization for each constructor arguments
+    * it promotes arguments to `private readonly` properties
+* class generation, with `declare(strict_types=1)`
 
-> **Note**: Currently it is not possible to provide custom templates to SpecGen
-> (it is not compatible with phpspec templates).
+> **Note**: SpecGen uses your phpspec template for classes if you have one,
+> but it isn't compatible with the other phpspec templates.
+
+> **Note**: phpspec's `--fake` option isn't supported.
 
 ## Installation
 
 First install it using [Composer](https://getcomposer.org/download):
 
 ```console
-composer require --dev memio/spec-gen:^0.11.0
+composer require --dev "memio/spec-gen:^0.12.0@alpha" "memio/memio:^4.0@alpha" "memio/linter:^4.0@alpha" "memio/model:^4.0@alpha" "memio/pretty-printer:^4.0@alpha" "memio/twig-template-engine:^4.0@alpha" "memio/validator:^4.0@alpha"
 ```
+
+> **Note**: v0.12 is an alpha because it needs Memio 4, which is one too.
+> Composer only installs alphas that your project asks for, hence the long list of packages.
 
 Then enable it in `phpspec.yml`:
 
@@ -32,6 +39,7 @@ extensions:
 
 > **Version guide**:
 >
+> * using phpspec 7 and PHP 8.1 to 8.3? Then use spec-gen v0.12
 > * using phpspec 6 and PHP 8.0? Then use spec-gen v0.11
 > * using phpspec 6 and PHP 7? Then use spec-gen v0.10
 > * using phpspec 5? Then use spec-gen v0.9
@@ -78,26 +86,45 @@ Executing the specifications (`phpspec run`) will generate the following class:
 ```php
 <?php
 
+declare(strict_types=1);
+
 namespace Vendor\Project;
 
 use Vendor\Project\Service\Filesystem;
 
 class TextEditor
 {
-    private $filesystem;
-
-    public function __construct(Filesytem $filesystem)
+    public function __construct(private readonly Filesystem $filesystem)
     {
-        $this->filesystem = $filesystem;
     }
 
-    public function open(string $argument1, bool $argument2)
+    public function open(string $argument1, bool $argument2): File
     {
     }
 }
 ```
 
 Now we can start naming those generic arguments and write the code.
+
+> **Note**: PHP throws a `TypeError` when a method with a return type returns nothing,
+> so phpspec reports the example as broken until we write the method's body.
+
+### Return types
+
+SpecGen reads the examples to guess the return type:
+
+| In the examples                                              | Return type         |
+|--------------------------------------------------------------|---------------------|
+| `$this->getName()->shouldReturn('Arthur')`                   | `string`            |
+| `$this->find('Arthur')->shouldReturn($user)`, then `null`    | `?User`             |
+| `$this->identify()->shouldReturn('a')`, then `42`            | `string\|int`       |
+| `$this->createdAt()->shouldHaveType(DateTimeImmutable::class)` | `DateTimeImmutable` |
+| `$this->with('x')->shouldReturn($this)`                      | `static`            |
+| `$this->add($user)`                                          | `void`              |
+| anything it can't guess from                                 | `mixed`             |
+
+If a method returns something that no example checks, its return type will be `void`:
+fluent setters are a common case, and need fixing by hand.
 
 ## Want to know more?
 

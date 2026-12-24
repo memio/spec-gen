@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -21,11 +23,9 @@ use PhpSpec\Locator\Resource;
  */
 class MethodGenerator implements Generator
 {
-    private $commandBus;
-
-    public function __construct(CommandBus $commandBus)
-    {
-        $this->commandBus = $commandBus;
+    public function __construct(
+        private readonly CommandBus $commandBus,
+    ) {
     }
 
     public function supports(Resource $resource, string $generation, array $data): bool
@@ -40,7 +40,7 @@ class MethodGenerator implements Generator
             $resource->getSrcClassName(),
             $data['name'],
             $data['arguments'],
-            $resource->getSpecFilename()
+            $resource->getSpecFilename(),
         );
         $this->commandBus->handle($generateMethod);
     }

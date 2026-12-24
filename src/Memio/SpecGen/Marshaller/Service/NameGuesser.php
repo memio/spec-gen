@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -17,11 +19,9 @@ class NameGuesser
         'string',
         'bool',
         'int',
-        'double',
+        'float',
         'callable',
-        'resource',
         'array',
-        'null',
         'mixed',
     ];
 

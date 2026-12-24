@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -22,22 +24,22 @@ use Prophecy\Argument;
 
 class InsertPropertiesHandlerSpec extends ObjectBehavior
 {
-    function let(InsertPropertyHandler $insertPropertyHandler)
+    function let(InsertPropertyHandler $insertPropertyHandler): void
     {
         $this->beConstructedWith($insertPropertyHandler);
     }
 
-    function it_is_a_command_handler()
+    function it_is_a_command_handler(): void
     {
         $this->shouldImplement(CommandHandler::class);
     }
 
-    function it_supports_insert_properties_command(InsertProperties $insertProperties)
+    function it_supports_insert_properties_command(InsertProperties $insertProperties): void
     {
         $this->supports($insertProperties)->shouldBe(true);
     }
 
-    function it_inserts_properties(File $file, Property $property, InsertPropertyHandler $insertPropertyHandler)
+    function it_inserts_properties(File $file, Property $property, InsertPropertyHandler $insertPropertyHandler): void
     {
         $properties = [$property->getWrappedObject()];
         $insertProperties = new InsertProperties($file->getWrappedObject(), $properties);

@@ -6,7 +6,7 @@ use DateTimeImmutable;
 
 class MyClass
 {
-    public function myMethod() : ?DateTimeImmutable
+    public function myMethod(): ?DateTimeImmutable
     {
     }
 }

@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## 0.12.0-alpha1: Return types, promoted properties, strict types
+
+Generated code:
+
+* added return types to methods, guessed from what the examples expect
+* constructor arguments are now promoted to `private readonly` properties,
+  except for `callable` ones (not allowed by PHP) and properties the class already has
+* added `declare(strict_types=1)` to classes (phpspec's custom class template is still used if there is one)
+* fixed strings that are also function names (e.g. `'end'`), which were type hinted as `callable`
+* `null` arguments are now type hinted as `mixed`
+
+Upgraded requirements:
+
+* Memio 4.0 (alpha)
+* PHP 8.1
+* phpspec 7.6 (which supports PHP up to 8.3)
+* Redaktilo 2.1
+* Symfony Event Dispatcher 5.4, 6.4 or 7.4
+* added nikic/php-parser 5
+
+Removed the Composer security bypass, Twig 3.32.1 can be installed with PHP 8.1.
+
 ## 0.11.0: Memio 3, PHP 8.0
 
 Upgraded requirements:

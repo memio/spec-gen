@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -24,18 +26,11 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 class GenerateMethodHandler implements CommandHandler
 {
-    private $eventDispatcher;
-    private $variableArgumentMarshaller;
-    private $returnTypeGuesser;
-
     public function __construct(
-        EventDispatcherInterface $eventDispatcher,
-        VariableArgumentMarshaller $variableArgumentMarshaller,
-        ReturnTypeGuesser $returnTypeGuesser
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly VariableArgumentMarshaller $variableArgumentMarshaller,
+        private readonly ReturnTypeGuesser $returnTypeGuesser,
     ) {
-        $this->eventDispatcher = $eventDispatcher;
-        $this->variableArgumentMarshaller = $variableArgumentMarshaller;
-        $this->returnTypeGuesser = $returnTypeGuesser;
     }
 
     public function supports(Command $command): bool
@@ -47,8 +42,9 @@ class GenerateMethodHandler implements CommandHandler
     {
         $method = new Method($command->methodName);
         $file = (new File($command->fileName))
-            ->setStructure((new Objekt($command->fullyQualifiedName))
-                ->addMethod($method)
+            ->setStructure(
+                (new Objekt($command->fullyQualifiedName))
+                ->addMethod($method),
             )
         ;
         $arguments = $this->variableArgumentMarshaller->marshal($command->arguments);
@@ -62,7 +58,7 @@ class GenerateMethodHandler implements CommandHandler
         $generatedMethod = new GeneratedMethod($file);
         $this->eventDispatcher->dispatch(
             $generatedMethod,
-            GeneratedMethod::EVENT_NAME
+            GeneratedMethod::EVENT_NAME,
         );
     }
 

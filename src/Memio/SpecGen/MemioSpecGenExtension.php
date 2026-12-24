@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -36,24 +38,14 @@ class MemioSpecGenExtension implements Extension
 
     private function defineSharedServices(ServiceContainer $container): void
     {
-        $container->define('redaktilo.editor', function () {
-            return \Gnugat\Redaktilo\EditorFactory::createEditor();
-        });
-        $container->define('memio.pretty_printer', function () {
-            return \Memio\Memio\Config\Build::prettyPrinter();
-        });
-        $container->define('memio_spec_gen.event_dispatcher', function (ServiceContainer $container) {
-            return new \Symfony\Component\EventDispatcher\EventDispatcher();
-        });
-        $container->define('memio_spec_gen.command_bus', function (ServiceContainer $container) {
-            return new \Memio\SpecGen\CommandBus\CommandBus();
-        });
-        $container->define('memio_spec_gen.variable_argument_marshaller', function (ServiceContainer $container) {
-            return new \Memio\SpecGen\Marshaller\VariableArgumentMarshaller(
-                new \Memio\SpecGen\Marshaller\Service\NameGuesser(),
-                new \Memio\SpecGen\Marshaller\Service\TypeGuesser()
-            );
-        });
+        $container->define('redaktilo.editor', fn () => \Gnugat\Redaktilo\EditorFactory::createEditor());
+        $container->define('memio.pretty_printer', fn () => \Memio\Memio\Config\Build::prettyPrinter());
+        $container->define('memio_spec_gen.event_dispatcher', fn (ServiceContainer $container) => new \Symfony\Component\EventDispatcher\EventDispatcher());
+        $container->define('memio_spec_gen.command_bus', fn (ServiceContainer $container) => new CommandBus\CommandBus());
+        $container->define('memio_spec_gen.variable_argument_marshaller', fn (ServiceContainer $container) => new Marshaller\VariableArgumentMarshaller(
+            new Marshaller\Service\NameGuesser(),
+            new Marshaller\Service\TypeGuesser(),
+        ));
     }
 
     private function defineCodeEditor(ServiceContainer $container): void
@@ -62,25 +54,25 @@ class MemioSpecGenExtension implements Extension
             $editor = $container->get('redaktilo.editor');
             $prettyPrinter = $container->get('memio.pretty_printer');
 
-            $insertConstructorHandler = new \Memio\SpecGen\CodeEditor\InsertConstructorHandler($editor, $prettyPrinter);
-            $insertMethodHandler = new \Memio\SpecGen\CodeEditor\InsertMethodHandler($editor, $prettyPrinter);
-            $insertUseStatementHandler = new \Memio\SpecGen\CodeEditor\InsertUseStatementHandler(
+            $insertConstructorHandler = new CodeEditor\InsertConstructorHandler($editor, $prettyPrinter);
+            $insertMethodHandler = new CodeEditor\InsertMethodHandler($editor, $prettyPrinter);
+            $insertUseStatementHandler = new CodeEditor\InsertUseStatementHandler(
                 $editor,
-                $prettyPrinter
+                $prettyPrinter,
             );
-            $insertUseStatementsHandler = new \Memio\SpecGen\CodeEditor\InsertUseStatementsHandler(
+            $insertUseStatementsHandler = new CodeEditor\InsertUseStatementsHandler(
                 $editor,
-                $insertUseStatementHandler
+                $insertUseStatementHandler,
             );
-            $insertPropertyHandler = new \Memio\SpecGen\CodeEditor\InsertPropertyHandler(
+            $insertPropertyHandler = new CodeEditor\InsertPropertyHandler(
                 $editor,
-                $prettyPrinter
+                $prettyPrinter,
             );
-            $insertPropertiesHandler = new \Memio\SpecGen\CodeEditor\InsertPropertiesHandler(
-                $insertPropertyHandler
+            $insertPropertiesHandler = new CodeEditor\InsertPropertiesHandler(
+                $insertPropertyHandler,
             );
 
-            $commandBus = new \Memio\SpecGen\CommandBus\CommandBus();
+            $commandBus = new CommandBus\CommandBus();
             $commandBus->addCommandHandler($insertConstructorHandler);
             $commandBus->addCommandHandler($insertMethodHandler);
             $commandBus->addCommandHandler($insertUseStatementHandler);
@@ -88,7 +80,7 @@ class MemioSpecGenExtension implements Extension
             $commandBus->addCommandHandler($insertPropertyHandler);
             $commandBus->addCommandHandler($insertPropertiesHandler);
 
-            return new \Memio\SpecGen\CodeEditor\CodeEditor($commandBus, $editor);
+            return new CodeEditor\CodeEditor($commandBus, $editor);
         });
     }
 
@@ -97,19 +89,19 @@ class MemioSpecGenExtension implements Extension
         $eventDispatcher = $container->get('memio_spec_gen.event_dispatcher');
         $commandBus = $container->get('memio_spec_gen.command_bus');
 
-        $insertGeneratedConstructorListener = new \Memio\SpecGen\GenerateConstructor\InsertGeneratedConstructorListener(
+        $insertGeneratedConstructorListener = new GenerateConstructor\InsertGeneratedConstructorListener(
             $container->get('memio_spec_gen.code_editor'),
-            $container->get('memio.pretty_printer')
+            $container->get('memio.pretty_printer'),
         );
-        $logGeneratedConstructorListener = new \Memio\SpecGen\GenerateConstructor\LogGeneratedConstructorListener(
-            $container->get('console.io')
+        $logGeneratedConstructorListener = new GenerateConstructor\LogGeneratedConstructorListener(
+            $container->get('console.io'),
         );
         $eventDispatcher->addListener(GeneratedConstructor::EVENT_NAME, [$insertGeneratedConstructorListener, 'onGeneratedConstructor']);
         $eventDispatcher->addListener(GeneratedConstructor::EVENT_NAME, [$logGeneratedConstructorListener, 'onGeneratedConstructor']);
 
-        $generateConstructorHandler = new \Memio\SpecGen\GenerateConstructor\GenerateConstructorHandler(
+        $generateConstructorHandler = new GenerateConstructor\GenerateConstructorHandler(
             $container->get('memio_spec_gen.event_dispatcher'),
-            $container->get('memio_spec_gen.variable_argument_marshaller')
+            $container->get('memio_spec_gen.variable_argument_marshaller'),
         );
         $commandBus->addCommandHandler($generateConstructorHandler);
     }
@@ -119,31 +111,38 @@ class MemioSpecGenExtension implements Extension
         $eventDispatcher = $container->get('memio_spec_gen.event_dispatcher');
         $commandBus = $container->get('memio_spec_gen.command_bus');
 
-        $insertGeneratedMethodListener = new \Memio\SpecGen\GenerateMethod\InsertGeneratedMethodListener(
+        $insertGeneratedMethodListener = new GenerateMethod\InsertGeneratedMethodListener(
             $container->get('memio_spec_gen.code_editor'),
-            $container->get('memio.pretty_printer')
+            $container->get('memio.pretty_printer'),
         );
-        $logGeneratedMethodListener = new \Memio\SpecGen\GenerateMethod\LogGeneratedMethodListener(
-            $container->get('console.io')
+        $logGeneratedMethodListener = new GenerateMethod\LogGeneratedMethodListener(
+            $container->get('console.io'),
         );
         $eventDispatcher->addListener(GeneratedMethod::EVENT_NAME, [$insertGeneratedMethodListener, 'onGeneratedMethod']);
         $eventDispatcher->addListener(GeneratedMethod::EVENT_NAME, [$logGeneratedMethodListener, 'onGeneratedMethod']);
 
-        $generateMethodHandler = new \Memio\SpecGen\GenerateMethod\GenerateMethodHandler(
+        $generateMethodHandler = new GenerateMethod\GenerateMethodHandler(
             $container->get('memio_spec_gen.event_dispatcher'),
             $container->get('memio_spec_gen.variable_argument_marshaller'),
-            new \Memio\SpecGen\Marshaller\Service\ReturnTypeGuesser()
+            new Marshaller\Service\ReturnTypeGuesser(),
         );
         $commandBus->addCommandHandler($generateMethodHandler);
     }
 
     private function defineGenerators(ServiceContainer $container): void
     {
-        $container->define('code_generator.generators.method', function (ServiceContainer $container) {
-            return new \Memio\SpecGen\MethodGenerator($container->get('memio_spec_gen.command_bus'));
-        }, self::CODE_GENERATOR_TAG);
-        $container->define('code_generator.generators.constructor', function (ServiceContainer $container) {
-            return new \Memio\SpecGen\ConstructorGenerator($container->get('memio_spec_gen.command_bus'));
-        }, self::CODE_GENERATOR_TAG);
+        $container->define('code_generator.generators.class', fn (ServiceContainer $container) => new \PhpSpec\CodeGenerator\Generator\NewFileNotifyingGenerator(
+            new ClassGenerator(
+                $container->get('console.io'),
+                $container->get('code_generator.templates'),
+                $container->get('util.filesystem'),
+                $container->get('process.executioncontext'),
+                $container->get('memio.pretty_printer'),
+            ),
+            $container->get('event_dispatcher'),
+            $container->get('util.filesystem'),
+        ), self::CODE_GENERATOR_TAG);
+        $container->define('code_generator.generators.method', fn (ServiceContainer $container) => new MethodGenerator($container->get('memio_spec_gen.command_bus')), self::CODE_GENERATOR_TAG);
+        $container->define('code_generator.generators.constructor', fn (ServiceContainer $container) => new ConstructorGenerator($container->get('memio_spec_gen.command_bus')), self::CODE_GENERATOR_TAG);
     }
 }

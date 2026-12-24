@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -27,25 +29,25 @@ class InsertUseStatementHandlerSpec extends ObjectBehavior
     const USE_STATEMENT = 'use Vendor\Project\MyClass;';
     const USE_STATEMENT_PATTERN = '/^use Vendor\\\\Project\\\\MyClass;$/';
 
-    function let(Editor $editor)
+    function let(Editor $editor): void
     {
         $this->beConstructedWith($editor);
     }
 
-    function it_is_a_command_handler()
+    function it_is_a_command_handler(): void
     {
         $this->shouldImplement(CommandHandler::class);
     }
 
-    function it_supports_insert_use_statement_command(InsertUseStatement $insertUseStatement)
+    function it_supports_insert_use_statement_command(InsertUseStatement $insertUseStatement): void
     {
         $this->supports($insertUseStatement)->shouldBe(true);
     }
 
     function it_does_not_insert_use_statement_in_same_namespace(
         Editor $editor,
-        File $file
-    ) {
+        File $file,
+    ): void {
         $fullyQualifiedName = new FullyQualifiedName(self::FULLY_QUALIFIED_NAME);
         $insertUseStatement = new InsertUseStatement($file->getWrappedObject(), $fullyQualifiedName);
 
@@ -57,8 +59,8 @@ class InsertUseStatementHandlerSpec extends ObjectBehavior
 
     function it_does_not_insert_use_statement_twice(
         Editor $editor,
-        File $file
-    ) {
+        File $file,
+    ): void {
         $fullyQualifiedName = new FullyQualifiedName(self::FULLY_QUALIFIED_NAME);
         $insertUseStatement = new InsertUseStatement($file->getWrappedObject(), $fullyQualifiedName);
 
@@ -71,8 +73,8 @@ class InsertUseStatementHandlerSpec extends ObjectBehavior
 
     function it_inserts_first_use_statement(
         Editor $editor,
-        File $file
-    ) {
+        File $file,
+    ): void {
         $fullyQualifiedName = new FullyQualifiedName(self::FULLY_QUALIFIED_NAME);
         $insertUseStatement = new InsertUseStatement($file->getWrappedObject(), $fullyQualifiedName);
 
@@ -89,8 +91,8 @@ class InsertUseStatementHandlerSpec extends ObjectBehavior
 
     function it_inserts_use_statement_at_the_end_of_use_statement_block(
         Editor $editor,
-        File $file
-    ) {
+        File $file,
+    ): void {
         $fullyQualifiedName = new FullyQualifiedName(self::FULLY_QUALIFIED_NAME);
         $insertUseStatement = new InsertUseStatement($file->getWrappedObject(), $fullyQualifiedName);
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -22,13 +24,10 @@ class InsertConstructorHandler implements CommandHandler
     public const METHOD = '/^    public function /';
     public const CLASS_ENDING = '/^}$/';
 
-    private $editor;
-    private $prettyPrinter;
-
-    public function __construct(Editor $editor, PrettyPrinter $prettyPrinter)
-    {
-        $this->editor = $editor;
-        $this->prettyPrinter = $prettyPrinter;
+    public function __construct(
+        private readonly Editor $editor,
+        private readonly PrettyPrinter $prettyPrinter,
+    ) {
     }
 
     public function supports(Command $command): bool

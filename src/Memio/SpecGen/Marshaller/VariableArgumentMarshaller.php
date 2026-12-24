@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -17,13 +19,10 @@ use Memio\SpecGen\Marshaller\Service\TypeGuesser;
 
 class VariableArgumentMarshaller
 {
-    private $nameGuesser;
-    private $typeGuesser;
-
-    public function __construct(NameGuesser $nameGuesser, TypeGuesser $typeGuesser)
-    {
-        $this->nameGuesser = $nameGuesser;
-        $this->typeGuesser = $typeGuesser;
+    public function __construct(
+        private readonly NameGuesser $nameGuesser,
+        private readonly TypeGuesser $typeGuesser,
+    ) {
     }
 
     public function marshal(array $variables): array

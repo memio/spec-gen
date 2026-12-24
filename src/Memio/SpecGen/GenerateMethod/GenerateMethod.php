@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -31,7 +33,7 @@ class GenerateMethod implements Command
         string $fullyQualifiedName,
         string $methodName,
         array $arguments,
-        string $specFileName
+        string $specFileName,
     ) {
         $this->fileName = $fileName;
         $this->fullyQualifiedName = $fullyQualifiedName;

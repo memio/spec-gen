@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -11,11 +13,15 @@
 
 namespace tests\Memio\SpecGen;
 
-use PhpSpec\IO\IO;
+use PhpSpec\Console\ConsoleIO;
 
-class NullIO implements IO
+class NullIO extends ConsoleIO
 {
-    public function write(string $message): void
+    public function __construct()
+    {
+    }
+
+    public function write(string $message, ?int $indent = null, bool $newline = false): void
     {
     }
 
