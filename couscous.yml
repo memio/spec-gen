@@ -1,7 +1,7 @@
 template:
     url: https://github.com/CouscousPHP/Template-Light.git
 
-baseUrl: http://memio.github.io/spec-gen
+baseUrl: https://memio.github.io/spec-gen
 
 title: Memio SpecGen
 subTitle: phpspec extension for better code generation
