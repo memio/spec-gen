@@ -35,6 +35,7 @@ class GenerateMethodTest extends GeneratorTestCase
         $filename = $this->getFixtureFilename();
 
         $resource = $this->prophesize(Resource::class);
+        $resource->getSpecFilename()->willReturn($this->getSpecFilename());
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
@@ -55,6 +56,7 @@ class GenerateMethodTest extends GeneratorTestCase
         $filename = $this->getFixtureFilename();
 
         $resource = $this->prophesize(Resource::class);
+        $resource->getSpecFilename()->willReturn($this->getSpecFilename());
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
@@ -74,11 +76,33 @@ class GenerateMethodTest extends GeneratorTestCase
     /**
      * @test
      */
+    public function it_type_hints_the_returned_value()
+    {
+        $filename = $this->getFixtureFilename();
+
+        $resource = $this->prophesize(Resource::class);
+        $resource->getSpecFilename()->willReturn($this->getSpecFilename());
+        $resource->getSrcFilename()->willReturn($filename);
+        $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
+        $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+
+        $this->methodGenerator->generate($resource->reveal(), [
+            'name' => 'myMethod',
+            'arguments' => [],
+        ]);
+
+        $this->assertExpectedCode($filename);
+    }
+
+    /**
+     * @test
+     */
     public function it_names_object_argument_after_their_type()
     {
         $filename = $this->getFixtureFilename();
 
         $resource = $this->prophesize(Resource::class);
+        $resource->getSpecFilename()->willReturn($this->getSpecFilename());
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
@@ -101,6 +125,7 @@ class GenerateMethodTest extends GeneratorTestCase
         $filename = $this->getFixtureFilename();
 
         $resource = $this->prophesize(Resource::class);
+        $resource->getSpecFilename()->willReturn($this->getSpecFilename());
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
@@ -121,6 +146,7 @@ class GenerateMethodTest extends GeneratorTestCase
         $filename = $this->getFixtureFilename();
 
         $resource = $this->prophesize(Resource::class);
+        $resource->getSpecFilename()->willReturn($this->getSpecFilename());
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);

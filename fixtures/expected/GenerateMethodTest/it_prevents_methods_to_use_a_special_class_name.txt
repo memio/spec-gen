@@ -9,6 +9,6 @@ class MyClass
         float $argument2,
         int $argument3,
         bool $argument4
-    ) {
+    ) : void {
     }
 }

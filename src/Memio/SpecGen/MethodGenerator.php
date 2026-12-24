@@ -39,7 +39,8 @@ class MethodGenerator implements Generator
             $resource->getSrcFilename(),
             $resource->getSrcClassName(),
             $data['name'],
-            $data['arguments']
+            $data['arguments'],
+            $resource->getSpecFilename()
         );
         $this->commandBus->handle($generateMethod);
     }

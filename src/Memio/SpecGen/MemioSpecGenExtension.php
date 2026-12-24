@@ -131,7 +131,8 @@ class MemioSpecGenExtension implements Extension
 
         $generateMethodHandler = new \Memio\SpecGen\GenerateMethod\GenerateMethodHandler(
             $container->get('memio_spec_gen.event_dispatcher'),
-            $container->get('memio_spec_gen.variable_argument_marshaller')
+            $container->get('memio_spec_gen.variable_argument_marshaller'),
+            new \Memio\SpecGen\Marshaller\Service\ReturnTypeGuesser()
         );
         $commandBus->addCommandHandler($generateMethodHandler);
     }

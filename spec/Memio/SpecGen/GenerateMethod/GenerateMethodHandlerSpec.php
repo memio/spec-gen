@@ -14,6 +14,7 @@ namespace spec\Memio\SpecGen\GenerateMethod;
 use Memio\SpecGen\CommandBus\CommandHandler;
 use Memio\SpecGen\GenerateMethod\GeneratedMethod;
 use Memio\SpecGen\GenerateMethod\GenerateMethod;
+use Memio\SpecGen\Marshaller\Service\ReturnTypeGuesser;
 use Memio\SpecGen\Marshaller\VariableArgumentMarshaller;
 use PhpSpec\ObjectBehavior;
 use Prophecy\Argument;
@@ -24,10 +25,11 @@ class GenerateMethodHandlerSpec extends ObjectBehavior
     const FILE_NAME = 'src/Vendor/Project/MyClass.php';
     const CLASS_NAME = 'MyClass';
     const METHOD_NAME = 'myMethod';
+    const SPEC_FILE_NAME = 'spec/Vendor/Project/MyClassSpec.php';
 
-    function let(EventDispatcherInterface $eventDispatcher, VariableArgumentMarshaller $variableArgumentMarshaller)
+    function let(EventDispatcherInterface $eventDispatcher, VariableArgumentMarshaller $variableArgumentMarshaller, ReturnTypeGuesser $returnTypeGuesser)
     {
-        $this->beConstructedWith($eventDispatcher, $variableArgumentMarshaller);
+        $this->beConstructedWith($eventDispatcher, $variableArgumentMarshaller, $returnTypeGuesser);
     }
 
     function it_is_a_command_handler()
@@ -42,13 +44,21 @@ class GenerateMethodHandlerSpec extends ObjectBehavior
 
     function it_builds_a_memio_method_model(
         EventDispatcherInterface $eventDispatcher,
-        VariableArgumentMarshaller $variableArgumentMarshaller
+        VariableArgumentMarshaller $variableArgumentMarshaller,
+        ReturnTypeGuesser $returnTypeGuesser
     ) {
         $variableArguments = [];
-        $command = new GenerateMethod(self::FILE_NAME, self::CLASS_NAME, self::METHOD_NAME, $variableArguments);
+        $command = new GenerateMethod(self::FILE_NAME, self::CLASS_NAME, self::METHOD_NAME, $variableArguments, self::SPEC_FILE_NAME);
 
         $variableArgumentMarshaller->marshal($variableArguments)->willReturn([]);
-        $generatedMethod = Argument::type(GeneratedMethod::class);
+        $returnTypeGuesser->guess(self::SPEC_FILE_NAME, self::METHOD_NAME)->willReturn('Vendor\Project\User|null');
+        $generatedMethod = Argument::that(static function (GeneratedMethod $generatedMethod): bool {
+            $file = $generatedMethod->file;
+
+            return 'Vendor\Project\User|null' === $file->structure->methods[0]->returnType
+                && 1 === count($file->fullyQualifiedNames)
+                && 'Vendor\Project\User' === $file->fullyQualifiedNames[0]->fullyQualifiedName;
+        });
         $eventDispatcher->dispatch(
             $generatedMethod,
             GeneratedMethod::EVENT_NAME

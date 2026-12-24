@@ -24,16 +24,19 @@ class GenerateMethod implements Command
     public $fullyQualifiedName;
     public $methodName;
     public $arguments;
+    public $specFileName;
 
     public function __construct(
         string $fileName,
         string $fullyQualifiedName,
         string $methodName,
-        array $arguments
+        array $arguments,
+        string $specFileName
     ) {
         $this->fileName = $fileName;
         $this->fullyQualifiedName = $fullyQualifiedName;
         $this->methodName = $methodName;
         $this->arguments = $arguments;
+        $this->specFileName = $specFileName;
     }
 }

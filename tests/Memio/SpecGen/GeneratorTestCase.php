@@ -29,6 +29,11 @@ class GeneratorTestCase extends TestCase
         return $filename;
     }
 
+    protected function getSpecFilename(): string
+    {
+        return __DIR__.'/../../../fixtures/spec/'.$this->getPath().'/'.$this->getMethod().'.txt';
+    }
+
     protected function assertExpectedCode(string $actualFilename)
     {
         $expectedFilename = __DIR__.'/../../../fixtures/expected/'.$this->getPath().'/'.$this->getMethod().'.txt';

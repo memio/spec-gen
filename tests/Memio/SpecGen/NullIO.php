@@ -19,6 +19,10 @@ class NullIO implements IO
     {
     }
 
+    public function writeln(string $message = '', ?int $indent = null): void
+    {
+    }
+
     public function isVerbose(): bool
     {
         return false;

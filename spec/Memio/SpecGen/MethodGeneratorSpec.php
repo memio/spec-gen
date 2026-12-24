@@ -24,6 +24,7 @@ class MethodGeneratorSpec extends ObjectBehavior
     const NAME_SPACE = 'Vendor\Project';
     const CLASS_NAME = 'MyClass';
     const METHOD_NAME = 'myMethod';
+    const SPEC_FILE_NAME = 'spec/Vendor/Project/MyClassSpec.php';
 
     function let(CommandBus $commandBus)
     {
@@ -44,6 +45,7 @@ class MethodGeneratorSpec extends ObjectBehavior
     {
         $resource->getSrcFilename()->willReturn(self::FILE_NAME);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
+        $resource->getSpecFilename()->willReturn(self::SPEC_FILE_NAME);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
         $data = [
             'name' => self::METHOD_NAME,

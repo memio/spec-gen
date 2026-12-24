@@ -15,34 +15,27 @@ use Memio\Model\File;
 use Memio\Model\FullyQualifiedName;
 use Memio\Model\Method;
 use Memio\Model\Objekt;
+use Memio\Model\Type;
 use Memio\SpecGen\CommandBus\Command;
 use Memio\SpecGen\CommandBus\CommandHandler;
+use Memio\SpecGen\Marshaller\Service\ReturnTypeGuesser;
 use Memio\SpecGen\Marshaller\VariableArgumentMarshaller;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 class GenerateMethodHandler implements CommandHandler
 {
-    private const NON_OBJECT_TYPES = [
-        'string',
-        'bool',
-        'int',
-        'double',
-        'callable',
-        'resource',
-        'array',
-        'null',
-        'mixed',
-    ];
-
     private $eventDispatcher;
     private $variableArgumentMarshaller;
+    private $returnTypeGuesser;
 
     public function __construct(
         EventDispatcherInterface $eventDispatcher,
-        VariableArgumentMarshaller $variableArgumentMarshaller
+        VariableArgumentMarshaller $variableArgumentMarshaller,
+        ReturnTypeGuesser $returnTypeGuesser
     ) {
         $this->eventDispatcher = $eventDispatcher;
         $this->variableArgumentMarshaller = $variableArgumentMarshaller;
+        $this->returnTypeGuesser = $returnTypeGuesser;
     }
 
     public function supports(Command $command): bool
@@ -60,12 +53,12 @@ class GenerateMethodHandler implements CommandHandler
         ;
         $arguments = $this->variableArgumentMarshaller->marshal($command->arguments);
         foreach ($arguments as $argument) {
-            $fullyQualifiedName = new FullyQualifiedName($argument->type->name);
-            if ($this->shouldAddUseStatement($file, $fullyQualifiedName)) {
-                $file->addFullyQualifiedName($fullyQualifiedName);
-            }
+            $this->addUseStatements($file, $argument->type);
             $method->addArgument($argument);
         }
+        $returnType = $this->returnTypeGuesser->guess($command->specFileName, $command->methodName);
+        $this->addUseStatements($file, new Type($returnType));
+        $method->setReturnType($returnType);
         $generatedMethod = new GeneratedMethod($file);
         $this->eventDispatcher->dispatch(
             $generatedMethod,
@@ -73,13 +66,12 @@ class GenerateMethodHandler implements CommandHandler
         );
     }
 
-    private function shouldAddUseStatement(File $file, FullyQualifiedName $fullyQualifiedName): bool
+    private function addUseStatements(File $file, Type $type): void
     {
-        $type = $fullyQualifiedName->fullyQualifiedName;
-        if (in_array($type, self::NON_OBJECT_TYPES, true)) {
-            return false;
+        foreach ([] === $type->types ? [$type] : $type->types as $type) {
+            if ($type->isObject()) {
+                $file->addFullyQualifiedName(new FullyQualifiedName($type->getName()));
+            }
         }
-
-        return true;
     }
 }
