@@ -41,4 +41,16 @@ class ArgumentCollectionSpec extends ObjectBehavior
         $secondArgument = $arguments[1];
         Assert::assertSame('argument2', $secondArgument->name);
     }
+
+    function it_does_not_number_a_name_like_another_one(): void
+    {
+        $this->add('string', 'name');
+        $this->add('string', 'name');
+        $this->add('string', 'name1');
+
+        $arguments = $this->all()->getWrappedObject();
+        Assert::assertSame('name2', $arguments[0]->name);
+        Assert::assertSame('name3', $arguments[1]->name);
+        Assert::assertSame('name1', $arguments[2]->name);
+    }
 }

@@ -46,6 +46,7 @@ class MemioSpecGenExtension implements Extension
         $container->define('memio_spec_gen.variable_argument_marshaller', fn (ServiceContainer $container) => new Marshaller\VariableArgumentMarshaller(
             new Marshaller\Service\NameGuesser(),
             new Marshaller\Service\TypeGuesser(),
+            new Marshaller\Service\ArgumentNameGuesser(),
         ));
     }
 
@@ -128,6 +129,7 @@ class MemioSpecGenExtension implements Extension
             $container->get('memio_spec_gen.variable_argument_marshaller'),
             new Marshaller\Service\ReturnTypeGuesser(),
             $container->get('memio_spec_gen.class_importer'),
+            new Marshaller\Service\DefaultReturnGuesser(),
         );
         $commandBus->addCommandHandler($generateMethodHandler);
 

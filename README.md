@@ -7,7 +7,9 @@ This extension for [phpspec](http://phpspec.net/) provides a powerful code gener
     * it typehints arguments (uses interface when possible)
     * it adds a return type, guessed from what the examples expect
     * it names object arguments after their type (strips `Interface` suffix from names)
-    * it names scalar arguments after a generic name (`argument`)
+    * it names scalar and array arguments after the constants and variables used in the examples,
+      or `argument` when there are none
+    * it returns an empty value (e.g. `return '';`), so phpspec can tell what it expected instead
     * it adds number on names that could collide (e.g. `$argument1, $argument2`)
 * constructor generation, same as method except:
     * it inserts constructor at the begining of the class
@@ -102,16 +104,30 @@ class TextEditor
     {
     }
 
-    public function open(string $argument1, bool $argument2): File
+    public function open(string $filename, bool $forceFileCreation): File
     {
     }
 }
 ```
 
-Now we can start naming those generic arguments and write the code.
+Now we can write the code.
 
-> **Note**: PHP throws a `TypeError` when a method with a return type returns nothing,
-> so phpspec reports the example as broken until we write the method's body.
+> **Note**: SpecGen doesn't know how to create the `File`, so it leaves the method empty.
+> PHP then throws a `TypeError`, and phpspec reports the example as broken until we write the method's body.
+
+### Argument names
+
+phpspec only tells SpecGen the values of the arguments, so it reads their names in the examples:
+
+| In the examples                                                | Argument name      |
+|----------------------------------------------------------------|--------------------|
+| `$this->check(self::ENCRYPTED_COOKIE)`                         | `$encryptedCookie` |
+| `$this->check($encryptedCookie)`                               | `$encryptedCookie` |
+| `$this->check(self::INVALID_COOKIE)`, then `self::COOKIE`      | `$cookie`          |
+| `$this->check('a3f5')`                                         | `$argument`        |
+
+When examples use different names, SpecGen picks the most frequent one.
+Objects are named after their type.
 
 ### Return types
 
@@ -126,6 +142,19 @@ SpecGen reads the examples to guess the return type:
 | `$this->with('x')->shouldReturn($this)`                      | `static`            |
 | `$this->add($user)`                                          | `void`              |
 | anything it can't guess from                                 | `mixed`             |
+
+The method then returns an empty value of that type, which is an object only for `static`:
+
+| Return type                    | Body             |
+|--------------------------------|------------------|
+| `string`                       | `return '';`     |
+| `int`, `float`                 | `return 0;`, `return 0.0;` |
+| `bool`                         | `return false;`  |
+| `array`, `iterable`            | `return [];`     |
+| `static`                       | `return $this;`  |
+| `mixed`, or can be `null`      | `return null;`   |
+
+> **Note**: an example that expects this empty value passes before we've written any code.
 
 If a method returns something that no example checks, its return type will be `void`:
 fluent setters are a common case, and need fixing by hand.
@@ -146,7 +175,4 @@ And finally some meta documentation:
 
 ## Roadmap
 
-* constructor property promotion
-* return type hints
 * method body (mirror of test method body)
-* better scalar argument naming (based on names used in test)

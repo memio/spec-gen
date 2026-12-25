@@ -42,11 +42,13 @@ class NamedConstructorGeneratorSpec extends ObjectBehavior
     {
         $resource->getSrcFilename()->willReturn('src/MyClass.php');
         $resource->getSrcClassname()->willReturn('Vendor\Project\MyClass');
+        $resource->getSpecFilename()->willReturn('spec/MyClassSpec.php');
 
         $commandBus->handle(Argument::that(static fn (GenerateNamedConstructor $command): bool => 'src/MyClass.php' === $command->fileName
             && 'Vendor\Project\MyClass' === $command->fullyQualifiedName
             && 'fromName' === $command->methodName
-            && ['Nadia'] === $command->arguments))->shouldBeCalled();
+            && ['Nadia'] === $command->arguments
+            && 'spec/MyClassSpec.php' === $command->specFileName))->shouldBeCalled();
 
         $this->generate($resource, ['name' => 'fromName', 'arguments' => ['Nadia']]);
     }

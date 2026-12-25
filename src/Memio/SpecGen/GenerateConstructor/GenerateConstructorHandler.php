@@ -43,7 +43,7 @@ class GenerateConstructorHandler implements CommandHandler
         $method = new Method($command->methodName);
         $object = (new Objekt($command->fullyQualifiedName))->addMethod($method);
         $file = (new File($command->fileName))->setStructure($object);
-        $arguments = $this->variableArgumentMarshaller->marshal($command->arguments);
+        $arguments = $this->variableArgumentMarshaller->marshal($command->arguments, $command->specFileName, $command->methodName);
         $assignments = [];
         foreach ($arguments as $argument) {
             $argument->type = new Type($this->classImporter->import($file, $argument->type->getName()));

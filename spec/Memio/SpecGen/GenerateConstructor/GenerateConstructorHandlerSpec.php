@@ -29,6 +29,7 @@ class GenerateConstructorHandlerSpec extends ObjectBehavior
     const FILE_NAME = 'src/Vendor/Project/MyClass.php';
     const CLASS_NAME = 'MyClass';
     const METHOD_NAME = 'myMethod';
+    const SPEC_FILE_NAME = 'spec/Vendor/Project/MyClassSpec.php';
 
     function let(EventDispatcherInterface $eventDispatcher, VariableArgumentMarshaller $variableArgumentMarshaller): void
     {
@@ -50,9 +51,9 @@ class GenerateConstructorHandlerSpec extends ObjectBehavior
         VariableArgumentMarshaller $variableArgumentMarshaller,
     ): void {
         $variableArguments = [];
-        $command = new GenerateConstructor(self::FILE_NAME, self::CLASS_NAME, self::METHOD_NAME, $variableArguments);
+        $command = new GenerateConstructor(self::FILE_NAME, self::CLASS_NAME, self::METHOD_NAME, $variableArguments, self::SPEC_FILE_NAME);
 
-        $variableArgumentMarshaller->marshal($variableArguments)->willReturn([]);
+        $variableArgumentMarshaller->marshal($variableArguments, self::SPEC_FILE_NAME, self::METHOD_NAME)->willReturn([]);
         $generatedConstructor = Argument::type(GeneratedConstructor::class);
         $eventDispatcher->dispatch(
             $generatedConstructor,
@@ -66,9 +67,9 @@ class GenerateConstructorHandlerSpec extends ObjectBehavior
         EventDispatcherInterface $eventDispatcher,
         VariableArgumentMarshaller $variableArgumentMarshaller,
     ): void {
-        $command = new GenerateConstructor(self::FILE_NAME, self::CLASS_NAME, '__construct', ['Arthur']);
+        $command = new GenerateConstructor(self::FILE_NAME, self::CLASS_NAME, '__construct', ['Arthur'], self::SPEC_FILE_NAME);
 
-        $variableArgumentMarshaller->marshal(['Arthur'])->willReturn([new ArgumentModel('string', 'argument')]);
+        $variableArgumentMarshaller->marshal(['Arthur'], self::SPEC_FILE_NAME, '__construct')->willReturn([new ArgumentModel('string', 'argument')]);
         $eventDispatcher->dispatch(
             Argument::that(static function (GeneratedConstructor $generatedConstructor): bool {
                 $object = $generatedConstructor->file->structure;
@@ -88,9 +89,9 @@ class GenerateConstructorHandlerSpec extends ObjectBehavior
         EventDispatcherInterface $eventDispatcher,
         VariableArgumentMarshaller $variableArgumentMarshaller,
     ): void {
-        $command = new GenerateConstructor(self::FILE_NAME, WithProperty::class, '__construct', ['Arthur', 42]);
+        $command = new GenerateConstructor(self::FILE_NAME, WithProperty::class, '__construct', ['Arthur', 42], self::SPEC_FILE_NAME);
 
-        $variableArgumentMarshaller->marshal(['Arthur', 42])->willReturn([
+        $variableArgumentMarshaller->marshal(['Arthur', 42], self::SPEC_FILE_NAME, '__construct')->willReturn([
             new ArgumentModel('string', 'argument1'),
             new ArgumentModel('int', 'argument2'),
         ]);

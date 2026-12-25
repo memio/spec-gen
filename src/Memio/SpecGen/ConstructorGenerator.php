@@ -43,6 +43,7 @@ class ConstructorGenerator implements Generator
             $resource->getSrcClassName(),
             $data['name'],
             $data['arguments'],
+            $resource->getSpecFilename(),
         );
         $this->commandBus->handle($generateConstructor);
     }

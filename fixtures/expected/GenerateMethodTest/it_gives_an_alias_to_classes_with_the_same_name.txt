@@ -9,5 +9,6 @@ class MyClass
 {
     public function myMethod(BaseDateTimeInterface $dateTime): mixed
     {
+        return null;
     }
 }

@@ -48,7 +48,7 @@ class GenerateNamedConstructorHandler implements CommandHandler
         $file = (new File($command->fileName))
             ->setStructure((new Objekt($command->fullyQualifiedName))->addMethod($method))
         ;
-        $arguments = $this->variableArgumentMarshaller->marshal($command->arguments);
+        $arguments = $this->variableArgumentMarshaller->marshal($command->arguments, $command->specFileName, $command->methodName);
         foreach ($arguments as $argument) {
             $argument->type = new Type($this->classImporter->import($file, $argument->type->getName()));
             $method->addArgument($argument);

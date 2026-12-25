@@ -77,6 +77,7 @@ class GenerateNamedConstructorTest extends GeneratorTestCase
         $resource = $this->prophesize(Resource::class);
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcClassname()->willReturn($className);
+        $resource->getSpecFilename()->willReturn('spec/Vendor/Project/MyClassSpec.php');
 
         return $resource->reveal();
     }

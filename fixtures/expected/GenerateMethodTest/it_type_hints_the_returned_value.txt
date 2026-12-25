@@ -8,5 +8,6 @@ class MyClass
 {
     public function myMethod(): ?DateTimeImmutable
     {
+        return null;
     }
 }

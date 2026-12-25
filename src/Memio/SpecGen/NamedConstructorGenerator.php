@@ -41,6 +41,7 @@ class NamedConstructorGenerator implements Generator
             $resource->getSrcClassName(),
             $data['name'],
             $data['arguments'],
+            $resource->getSpecFilename(),
         ));
     }
 

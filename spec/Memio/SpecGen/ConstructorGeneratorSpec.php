@@ -48,6 +48,7 @@ class ConstructorGeneratorSpec extends ObjectBehavior
         $resource->getSrcFilename()->willReturn(self::FILE_NAME);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+        $resource->getSpecFilename()->willReturn('spec/Vendor/Project/MyClassSpec.php');
         $data = [
             'name' => self::METHOD_NAME,
             'arguments' => [],

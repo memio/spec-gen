@@ -22,6 +22,7 @@ class GenerateNamedConstructor implements Command
         public readonly string $fullyQualifiedName,
         public readonly string $methodName,
         public readonly array $arguments,
+        public readonly string $specFileName,
     ) {
     }
 }

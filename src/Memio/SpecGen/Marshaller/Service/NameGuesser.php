@@ -15,6 +15,9 @@ namespace Memio\SpecGen\Marshaller\Service;
 
 class NameGuesser
 {
+    /** For the types that don't tell what the argument is */
+    public const GENERIC_NAME = 'argument';
+
     private const NON_OBJECT_TYPES = [
         'string',
         'bool',
@@ -28,7 +31,7 @@ class NameGuesser
     public function guess(string $type): string
     {
         if (in_array($type, self::NON_OBJECT_TYPES, true)) {
-            return 'argument';
+            return self::GENERIC_NAME;
         }
         $nameSpaceBits = explode('\\', $type);
         $name = lcfirst(end($nameSpaceBits));

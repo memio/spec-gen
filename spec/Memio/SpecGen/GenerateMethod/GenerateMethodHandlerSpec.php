@@ -17,6 +17,7 @@ use Memio\SpecGen\CommandBus\CommandHandler;
 use Memio\SpecGen\GenerateMethod\GeneratedMethod;
 use Memio\SpecGen\GenerateMethod\GenerateMethod;
 use Memio\SpecGen\Marshaller\Service\ClassImporter;
+use Memio\SpecGen\Marshaller\Service\DefaultReturnGuesser;
 use Memio\SpecGen\Marshaller\Service\ReturnTypeGuesser;
 use Memio\SpecGen\Marshaller\VariableArgumentMarshaller;
 use PhpSpec\ObjectBehavior;
@@ -32,7 +33,7 @@ class GenerateMethodHandlerSpec extends ObjectBehavior
 
     function let(EventDispatcherInterface $eventDispatcher, VariableArgumentMarshaller $variableArgumentMarshaller, ReturnTypeGuesser $returnTypeGuesser): void
     {
-        $this->beConstructedWith($eventDispatcher, $variableArgumentMarshaller, $returnTypeGuesser, new ClassImporter());
+        $this->beConstructedWith($eventDispatcher, $variableArgumentMarshaller, $returnTypeGuesser, new ClassImporter(), new DefaultReturnGuesser());
     }
 
     function it_is_a_command_handler(): void
@@ -53,12 +54,13 @@ class GenerateMethodHandlerSpec extends ObjectBehavior
         $variableArguments = [];
         $command = new GenerateMethod(self::FILE_NAME, self::CLASS_NAME, self::METHOD_NAME, $variableArguments, self::SPEC_FILE_NAME);
 
-        $variableArgumentMarshaller->marshal($variableArguments)->willReturn([]);
+        $variableArgumentMarshaller->marshal($variableArguments, self::SPEC_FILE_NAME, self::METHOD_NAME)->willReturn([]);
         $returnTypeGuesser->guess(self::SPEC_FILE_NAME, self::METHOD_NAME)->willReturn('Vendor\Project\User|null');
         $generatedMethod = Argument::that(static function (GeneratedMethod $generatedMethod): bool {
             $file = $generatedMethod->file;
 
             return 'Vendor\Project\User|null' === $file->structure->methods[0]->returnType
+                && '        return null;' === $file->structure->methods[0]->body
                 && 1 === count($file->fullyQualifiedNames)
                 && 'Vendor\Project\User' === $file->fullyQualifiedNames[0]->fullyQualifiedName;
         });

@@ -1,0 +1,23 @@
+<?php
+
+namespace spec\Vendor\Project;
+
+use PhpSpec\ObjectBehavior;
+
+class MyClassSpec extends ObjectBehavior
+{
+    const ENCRYPTED_COOKIE = 'a3f5';
+    const INVALID_COOKIE = 'nope';
+
+    function it_fails_when_the_cookie_is_invalid()
+    {
+        $this->myMethod(self::INVALID_COOKIE, 0)->shouldReturn('');
+    }
+
+    function it_decrypts_a_cookie()
+    {
+        $maxAge = 42;
+
+        $this->myMethod(self::ENCRYPTED_COOKIE, $maxAge)->shouldReturn('Arthur');
+    }
+}

@@ -40,6 +40,7 @@ class GenerateConstructorTest extends GeneratorTestCase
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+        $resource->getSpecFilename()->willReturn('spec/Vendor/Project/MyClassSpec.php');
 
         $this->constructorGenerator->generate($resource->reveal(), [
             'name' => '__construct',
@@ -60,6 +61,7 @@ class GenerateConstructorTest extends GeneratorTestCase
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+        $resource->getSpecFilename()->willReturn('spec/Vendor/Project/MyClassSpec.php');
 
         $this->constructorGenerator->generate($resource->reveal(), [
             'name' => '__construct',
@@ -82,6 +84,7 @@ class GenerateConstructorTest extends GeneratorTestCase
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+        $resource->getSpecFilename()->willReturn('spec/Vendor/Project/MyClassSpec.php');
 
         $this->constructorGenerator->generate($resource->reveal(), [
             'name' => '__construct',
@@ -107,6 +110,7 @@ class GenerateConstructorTest extends GeneratorTestCase
         $resource->getSrcFilename()->willReturn($filename);
         $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
         $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+        $resource->getSpecFilename()->willReturn('spec/Vendor/Project/MyClassSpec.php');
 
         $this->constructorGenerator->generate($resource->reveal(), [
             'name' => '__construct',

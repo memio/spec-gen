@@ -13,16 +13,11 @@ declare(strict_types=1);
 
 namespace Memio\SpecGen\Marshaller\Service;
 
-use PhpParser\Error;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
-use PhpParser\NodeTraverser;
-use PhpParser\NodeVisitor\NameResolver;
-use PhpParser\NodeVisitor\ParentConnectingVisitor;
-use PhpParser\ParserFactory;
 
 /**
  * phpspec doesn't tell what a missing method should return,
@@ -95,13 +90,18 @@ class ReturnTypeGuesser
         '__unset' => 'void',
     ];
 
+    public function __construct(
+        private readonly SpecificationParser $specificationParser = new SpecificationParser(),
+    ) {
+    }
+
     public function guess(string $specFilename, string $methodName): string
     {
         $methodName = strtolower($methodName);
         if (isset(self::MAGIC_METHODS[$methodName])) {
             return self::MAGIC_METHODS[$methodName];
         }
-        $specification = $this->parse($specFilename);
+        $specification = $this->specificationParser->parse($specFilename);
         if (null === $specification) {
             return self::UNKNOWN;
         }
@@ -124,23 +124,6 @@ class ReturnTypeGuesser
         }
 
         return $this->combine($types);
-    }
-
-    private function parse(string $specFilename): ?Stmt\Class_
-    {
-        if (!is_file($specFilename)) {
-            return null;
-        }
-        try {
-            $statements = (new ParserFactory())->createForHostVersion()->parse(file_get_contents($specFilename));
-        } catch (Error) {
-            return null;
-        }
-        $traverser = new NodeTraverser();
-        $traverser->addVisitor(new NameResolver());
-        $traverser->addVisitor(new ParentConnectingVisitor());
-
-        return (new NodeFinder())->findFirstInstanceOf($traverser->traverse($statements), Stmt\Class_::class);
     }
 
     /**

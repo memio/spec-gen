@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 0.12.0-alpha3: Argument names and default returns
+
+* scalar and array arguments are now named after the constants and variables used in the specification,
+  e.g. `$this->check(self::ENCRYPTED_COOKIE)` gives `string $encryptedCookie`
+* generated methods now return an empty value (e.g. `return '';`), so phpspec tells what it expected
+  instead of reporting a `TypeError`, except for the ones that return an object
+* allowed all Symfony Event Dispatcher 5.4, 6.x and 7.x versions
+
 ## 0.12.0-alpha2: Tested on a real project
 
 * allowed nikic/php-parser 4.18, which other dependencies can require (e.g. psysh 0.11)
