@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 0.13.0: phpspec 8, PHP 8.4 to 8.6
+
+* allowed phpspec 8, which supports PHP 8.2 to 8.6 (phpspec 7.6 is still allowed)
+* allowed Symfony Event Dispatcher 8
+
 ## 0.12.0: Memio 4, PHP 8.1, phpspec 7
 
 Types:
