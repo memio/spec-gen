@@ -1,0 +1,29 @@
+<?php
+
+namespace Vendor\Project;
+
+use DateTimeInterface;
+
+class MyClass
+{
+    private function __construct()
+    {
+    }
+
+    public static function fromRow(): self
+    {
+        return new self();
+    }
+
+    public static function fromDate(DateTimeInterface $dateTime): self
+    {
+        return new self();
+    }
+
+    public static function fromDates(
+        DateTimeInterface $dateTime1,
+        DateTimeInterface $dateTime2,
+    ): self {
+        return new self();
+    }
+}

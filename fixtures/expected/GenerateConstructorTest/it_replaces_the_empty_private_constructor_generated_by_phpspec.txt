@@ -1,0 +1,30 @@
+<?php
+
+namespace Vendor\Project;
+
+use DateTimeInterface;
+
+class MyClass
+{
+    public function __construct(
+        private readonly DateTimeInterface $dateTime,
+    ) {
+    }
+
+    public static function fromRow(): self
+    {
+        throw new \BadMethodCallException('Mismatch between the number of arguments of the factory method and constructor');
+    }
+
+    public static function fromDate(DateTimeInterface $dateTime): self
+    {
+        return new self($dateTime);
+    }
+
+    public static function fromDates(
+        DateTimeInterface $dateTime1,
+        DateTimeInterface $dateTime2,
+    ): self {
+        throw new \BadMethodCallException('Mismatch between the number of arguments of the factory method and constructor');
+    }
+}

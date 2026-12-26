@@ -1,5 +1,40 @@
 # CHANGELOG
 
+## 0.12.0: Memio 4, PHP 8.1, phpspec 7
+
+Types:
+
+* added return types to methods, guessed from what the examples expect, or `void` when they only expect `null`
+* arguments are now type hinted from all the examples, e.g. `?array $options` or `float|string $value`
+* arguments that some examples leave out now have a default value, e.g. `int $priority = 0`
+* added argument types and `: self` to named constructors (`beConstructedThrough()`)
+* fixed strings that are also function names (e.g. `'end'`), which were type hinted as `callable`
+
+Generated code:
+
+* constructor arguments are now promoted to `private readonly` properties,
+  except for `callable` ones (not allowed by PHP) and properties the class already has
+* added `declare(strict_types=1)` to classes (phpspec's custom class template is still used if there is one)
+* scalar and array arguments are now named after the constants and variables used in the specification,
+  e.g. `$this->check(self::ENCRYPTED_COOKIE)` gives `string $encryptedCookie`
+* generated methods now return an empty value (e.g. `return '';`), so phpspec tells what it expected
+  instead of reporting a `TypeError`, except for the ones that return an object
+* imports are now inserted in alphabetical order, with an alias for classes with the same short name
+* the code now follows PSR-12, with a comma after the last argument when arguments are on many lines,
+  and each constructor argument on its own line
+* fixed imports, properties and a message added for a constructor or method that the class already has
+
+Upgraded requirements:
+
+* Memio 4.1 or 4.2
+* PHP 8.1
+* phpspec 7.6 (which supports PHP up to 8.3)
+* Redaktilo 2.1
+* Symfony Event Dispatcher 5.4, 6.x or 7.x
+* added nikic/php-parser 4.18 or 5
+
+Removed the Composer security bypass, Twig 3.32.1 can be installed with PHP 8.1.
+
 ## 0.11.0: Memio 3, PHP 8.0
 
 Upgraded requirements:

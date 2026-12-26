@@ -1,0 +1,15 @@
+<?php
+
+namespace Vendor\Project;
+
+use DateTimeInterface;
+
+class MyClass
+{
+    public function myMethod(
+        string $field,
+        ?array $options,
+        ?DateTimeInterface $dateTime,
+    ): void {
+    }
+}

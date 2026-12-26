@@ -1,0 +1,11 @@
+<?php
+
+namespace Vendor\Project;
+
+class MyClass
+{
+    public static function myMethod($argument1)
+    {
+        return new self();
+    }
+}

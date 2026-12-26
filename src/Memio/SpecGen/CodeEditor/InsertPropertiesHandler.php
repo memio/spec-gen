@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -16,11 +18,9 @@ use Memio\SpecGen\CommandBus\CommandHandler;
 
 class InsertPropertiesHandler implements CommandHandler
 {
-    private $insertPropertyHandler;
-
-    public function __construct(InsertPropertyHandler $insertPropertyHandler)
-    {
-        $this->insertPropertyHandler = $insertPropertyHandler;
+    public function __construct(
+        private readonly InsertPropertyHandler $insertPropertyHandler,
+    ) {
     }
 
     public function supports(Command $command): bool

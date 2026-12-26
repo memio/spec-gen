@@ -35,13 +35,21 @@ $finder = (new PhpCsFixer\Finder())
 return (new PhpCsFixer\Config())
     ->setRules([
         '@Symfony' => true,
+        '@PHP8x1Migration' => true,
+        '@PHP8x1Migration:risky' => true,
 
-        // [Symfony] defaults to `camelCase`, we set it to `snake_case` (phpspec style) 
+        // [Symfony] defaults to `camelCase`, we set it to `snake_case` (phpspec style)
         'php_unit_method_casing' => ['case' => 'snake_case'],
 
-        // [Symfony] defaults to `true`, we set it to `false` for phpspec
-        'visibility_required' => false,
+        // [Symfony] defaults to `['arrays']`, we add `arguments` and `parameters` (PHP 8.0)
+        'trailing_comma_in_multiline' => ['elements' => ['arrays', 'arguments', 'parameters']],
+
+        // [Symfony] defaults to `['elements' => ['const', 'method', 'property']]`
+        // We exclude `method` for phpspec (no visibility keyword)
+        // We exclude `const` because we support PHP 8.1 (const visibility is optional)
+        'modifier_keywords' => ['elements' => ['property']],
     ])
+    ->setRiskyAllowed(true)
     ->setUsingCache(true)
     ->setFinder($finder)
 ;

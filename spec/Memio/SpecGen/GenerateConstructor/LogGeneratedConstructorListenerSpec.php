@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -11,6 +13,7 @@
 
 namespace spec\Memio\SpecGen\GenerateConstructor;
 
+use Memio\Model\Argument;
 use Memio\Model\File;
 use Memio\Model\Method;
 use Memio\Model\Objekt;
@@ -23,17 +26,19 @@ class LogGeneratedConstructorListenerSpec extends ObjectBehavior
 {
     const CLASS_NAME = 'MyClass';
     const METHOD_NAME = '__construct';
-    const PROPERTIES_COUNT = 1;
+    const PROPERTIES_COUNT = 2;
 
-    function let(ConsoleIO $io)
+    function let(ConsoleIO $io): void
     {
         $this->beConstructedWith($io);
     }
 
-    function it_logs_the_generated_constructor(ConsoleIO $io)
+    function it_logs_the_generated_constructor(ConsoleIO $io): void
     {
-        $method = new Method(self::METHOD_NAME);
-        $property = new Property('myProperty');
+        $method = (new Method(self::METHOD_NAME))
+            ->addArgument((new Argument('int', 'promoted'))->makePrivate()->makeReadonly())
+            ->addArgument(new Argument('callable', 'notPromoted'));
+        $property = new Property('notPromoted');
         $object = (new Objekt('Vendor\Project\\'.self::CLASS_NAME))
             ->addMethod($method)
             ->addProperty($property);
@@ -43,11 +48,12 @@ class LogGeneratedConstructorListenerSpec extends ObjectBehavior
 
         $className = self::CLASS_NAME;
         $propertiesCount = self::PROPERTIES_COUNT;
-        $io->write(<<<OUTPUT
+        $io->write(
+            <<<OUTPUT
 
-  <info>Generated <value>$propertiesCount</value> property for <value>$className</value>, with its constructor</info>
+                  <info>Generated <value>$propertiesCount</value> properties for <value>$className</value>, with its constructor</info>
 
-OUTPUT
+                OUTPUT
         )->shouldBeCalled();
 
         $this->onGeneratedConstructor($generatedConstructor);

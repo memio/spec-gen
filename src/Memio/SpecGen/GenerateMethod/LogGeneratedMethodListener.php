@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -22,14 +24,12 @@ use PhpSpec\IO\IO;
  */
 class LogGeneratedMethodListener
 {
-    private $io;
-
-    public function __construct(IO $io)
-    {
-        $this->io = $io;
+    public function __construct(
+        private readonly IO $io,
+    ) {
     }
 
-    public function onGeneratedMethod(GeneratedMethod $generatedMethod)
+    public function onGeneratedMethod(GeneratedMethod $generatedMethod): void
     {
         $object = $generatedMethod->file->structure;
         $className = $object->fullyQualifiedName->name;
@@ -37,11 +37,12 @@ class LogGeneratedMethodListener
         $method = array_shift($methods); // $object should contain only one method, the generated one.
         $methodName = $method->name;
 
-        $this->io->write(<<<OUTPUT
+        $this->io->write(
+            <<<OUTPUT
 
-  <info>Generated <value>$className#$methodName</value></info>
+                  <info>Generated <value>$className#$methodName</value></info>
 
-OUTPUT
+                OUTPUT
         );
     }
 }

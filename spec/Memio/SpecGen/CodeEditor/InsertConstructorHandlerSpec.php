@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -24,17 +26,17 @@ class InsertConstructorHandlerSpec extends ObjectBehavior
 {
     const GENERATED_CODE = '    abstract public function __construct();';
 
-    function let(Editor $editor, PrettyPrinter $prettyPrinter)
+    function let(Editor $editor, PrettyPrinter $prettyPrinter): void
     {
         $this->beConstructedWith($editor, $prettyPrinter);
     }
 
-    function it_is_a_command_handler()
+    function it_is_a_command_handler(): void
     {
         $this->shouldImplement(CommandHandler::class);
     }
 
-    function it_supports_insert_constructor_command(InsertConstructor $insertConstructor)
+    function it_supports_insert_constructor_command(InsertConstructor $insertConstructor): void
     {
         $this->supports($insertConstructor)->shouldBe(true);
     }
@@ -43,12 +45,29 @@ class InsertConstructorHandlerSpec extends ObjectBehavior
         Editor $editor,
         File $file,
         Method $method,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $insertConstructor = new InsertConstructor($file->getWrappedObject(), $method->getWrappedObject());
 
         $editor->hasBelow($file, InsertConstructorHandler::CONSTRUCTOR, 0)->willReturn(true);
+        $file->getLines()->willReturn(['class MyClass', '{', '    public function __construct()', '    {', '    }', '}']);
         $prettyPrinter->generateCode($method)->shouldNotBeCalled();
+
+        $this->handle($insertConstructor);
+    }
+
+    function it_replaces_the_empty_private_constructor_generated_by_phpspec(
+        Editor $editor,
+        File $file,
+        Method $method,
+        PrettyPrinter $prettyPrinter,
+    ): void {
+        $insertConstructor = new InsertConstructor($file->getWrappedObject(), $method->getWrappedObject());
+
+        $editor->hasBelow($file, InsertConstructorHandler::CONSTRUCTOR, 0)->willReturn(true);
+        $file->getLines()->willReturn(['class MyClass', '{', '    private function __construct()', '    {', '    }', '}']);
+        $prettyPrinter->generateCode($method)->willReturn(self::GENERATED_CODE);
+        $file->setLines(['class MyClass', '{', self::GENERATED_CODE, '}'])->shouldBeCalled();
 
         $this->handle($insertConstructor);
     }
@@ -57,8 +76,8 @@ class InsertConstructorHandlerSpec extends ObjectBehavior
         Editor $editor,
         File $file,
         Method $method,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $insertConstructor = new InsertConstructor($file->getWrappedObject(), $method->getWrappedObject());
 
         $editor->hasBelow($file, InsertConstructorHandler::CONSTRUCTOR, 0)->willReturn(false);
@@ -76,8 +95,8 @@ class InsertConstructorHandlerSpec extends ObjectBehavior
         Editor $editor,
         File $file,
         Method $method,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $insertConstructor = new InsertConstructor($file->getWrappedObject(), $method->getWrappedObject());
 
         $editor->hasBelow($file, InsertConstructorHandler::CONSTRUCTOR, 0)->willReturn(false);
@@ -96,8 +115,8 @@ class InsertConstructorHandlerSpec extends ObjectBehavior
         Editor $editor,
         File $file,
         Method $method,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $insertConstructor = new InsertConstructor($file->getWrappedObject(), $method->getWrappedObject());
 
         $editor->hasBelow($file, InsertConstructorHandler::CONSTRUCTOR, 0)->willReturn(false);
@@ -116,8 +135,8 @@ class InsertConstructorHandlerSpec extends ObjectBehavior
         Editor $editor,
         File $file,
         Method $method,
-        PrettyPrinter $prettyPrinter
-    ) {
+        PrettyPrinter $prettyPrinter,
+    ): void {
         $insertConstructor = new InsertConstructor($file->getWrappedObject(), $method->getWrappedObject());
 
         $editor->hasBelow($file, InsertConstructorHandler::CONSTRUCTOR, 0)->willReturn(false);

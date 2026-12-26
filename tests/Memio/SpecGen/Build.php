@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -12,8 +14,12 @@
 namespace tests\Memio\SpecGen;
 
 use Memio\SpecGen\MemioSpecGenExtension;
+use PhpSpec\CodeGenerator\TemplateRenderer;
+use PhpSpec\Process\Context\JsonExecutionContext;
 use PhpSpec\ServiceContainer;
 use PhpSpec\ServiceContainer\IndexedServiceContainer;
+use PhpSpec\Util\Filesystem;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 class Build
 {
@@ -24,9 +30,12 @@ class Build
         if (null === self::$serviceContainer) {
             self::$serviceContainer = new IndexedServiceContainer();
 
-            self::$serviceContainer->define('console.io', function (ServiceContainer $container) {
-                return new NullIO();
-            });
+            self::$serviceContainer->define('console.io', fn (ServiceContainer $container) => new NullIO());
+
+            self::$serviceContainer->define('util.filesystem', fn (ServiceContainer $container) => new Filesystem());
+            self::$serviceContainer->define('code_generator.templates', fn (ServiceContainer $container) => new TemplateRenderer($container->get('util.filesystem')));
+            self::$serviceContainer->define('process.executioncontext', fn (ServiceContainer $container) => new JsonExecutionContext());
+            self::$serviceContainer->define('event_dispatcher', fn (ServiceContainer $container) => new EventDispatcher());
 
             $memioSpecGenExtension = new MemioSpecGenExtension();
             $memioSpecGenExtension->load(self::$serviceContainer, []);

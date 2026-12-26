@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -23,17 +25,17 @@ use Prophecy\Argument;
 
 class InsertUseStatementsHandlerSpec extends ObjectBehavior
 {
-    function let(Editor $editor, InsertUseStatementHandler $insertUseStatementHandler)
+    function let(Editor $editor, InsertUseStatementHandler $insertUseStatementHandler): void
     {
         $this->beConstructedWith($editor, $insertUseStatementHandler);
     }
 
-    function it_is_a_command_handler()
+    function it_is_a_command_handler(): void
     {
         $this->shouldImplement(CommandHandler::class);
     }
 
-    function it_supports_insert_use_statements_command(InsertUseStatements $insertUseStatements)
+    function it_supports_insert_use_statements_command(InsertUseStatements $insertUseStatements): void
     {
         $this->supports($insertUseStatements)->shouldBe(true);
     }
@@ -41,8 +43,8 @@ class InsertUseStatementsHandlerSpec extends ObjectBehavior
     function it_inserts_the_same_use_statement_once(
         Editor $editor,
         File $file,
-        InsertUseStatementHandler $insertUseStatementHandler
-    ) {
+        InsertUseStatementHandler $insertUseStatementHandler,
+    ): void {
         $fullyQualifiedName = new FullyQualifiedName('Vendor\Project\MyDependency');
         $fullyQualifiedNames = [$fullyQualifiedName];
         $insertUseStatements = new InsertUseStatements($file->getWrappedObject(), $fullyQualifiedNames);
@@ -57,8 +59,8 @@ class InsertUseStatementsHandlerSpec extends ObjectBehavior
     function it_does_not_insert_the_same_use_statement_twice(
         Editor $editor,
         File $file,
-        InsertUseStatementHandler $insertUseStatementHandler
-    ) {
+        InsertUseStatementHandler $insertUseStatementHandler,
+    ): void {
         $fullyQualifiedName = new FullyQualifiedName('Vendor\Project\MyDependency');
         $fullyQualifiedNames = [$fullyQualifiedName];
         $insertUseStatements = new InsertUseStatements($file->getWrappedObject(), $fullyQualifiedNames);

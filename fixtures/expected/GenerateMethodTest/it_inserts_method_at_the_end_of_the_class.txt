@@ -8,7 +8,7 @@ class MyClass
     {
     }
 
-    public function myMethod()
+    public function myMethod(): void
     {
     }
 }

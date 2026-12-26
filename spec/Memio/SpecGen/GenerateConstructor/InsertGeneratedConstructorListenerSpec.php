@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -31,15 +33,15 @@ class InsertGeneratedConstructorListenerSpec extends ObjectBehavior
     const CLASS_NAME = 'MyClass';
     const METHOD_NAME = 'myMethod';
 
-    function let(CodeEditor $codeEditor)
+    function let(CodeEditor $codeEditor): void
     {
         $this->beConstructedWith($codeEditor);
     }
 
     function it_inserts_the_generated_method(
         CodeEditor $codeEditor,
-        File $file
-    ) {
+        File $file,
+    ): void {
         $insertUseStatements = Argument::type(InsertUseStatements::class);
         $insertProperties = Argument::type(InsertProperties::class);
         $insertConstructor = Argument::type(InsertConstructor::class);

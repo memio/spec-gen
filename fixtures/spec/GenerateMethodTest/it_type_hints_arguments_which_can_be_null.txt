@@ -1,0 +1,21 @@
+<?php
+
+namespace spec\Vendor\Project;
+
+use PhpSpec\ObjectBehavior;
+
+class MyClassSpec extends ObjectBehavior
+{
+    const FIELD = 'options';
+    const OPTIONS = ['size' => 'S'];
+
+    function it_checks_options()
+    {
+        $this->myMethod(self::FIELD, self::OPTIONS, null);
+    }
+
+    function it_does_not_need_options()
+    {
+        $this->myMethod(self::FIELD, null, new \DateTime());
+    }
+}

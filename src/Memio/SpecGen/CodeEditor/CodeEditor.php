@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -21,13 +23,10 @@ use Memio\SpecGen\CommandBus\CommandBus;
  */
 class CodeEditor
 {
-    private $commandBus;
-    private $editor;
-
-    public function __construct(CommandBus $commandBus, Editor $editor)
-    {
-        $this->commandBus = $commandBus;
-        $this->editor = $editor;
+    public function __construct(
+        private readonly CommandBus $commandBus,
+        private readonly Editor $editor,
+    ) {
     }
 
     public function open(string $filename): File

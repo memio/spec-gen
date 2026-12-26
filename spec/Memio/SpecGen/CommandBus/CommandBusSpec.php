@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -17,7 +19,7 @@ use PhpSpec\ObjectBehavior;
 
 class CommandBusSpec extends ObjectBehavior
 {
-    function it_calls_appropriate_command_handler(Command $command, CommandHandler $commandHandler)
+    function it_calls_appropriate_command_handler(Command $command, CommandHandler $commandHandler): void
     {
         $commandHandler->supports($command)->willReturn(true);
         $commandHandler->handle($command)->shouldBeCalled();
