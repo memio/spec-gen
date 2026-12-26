@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 0.12.0-alpha4: Trailing commas, multiline constructors
+
+* added a comma after the last argument, when arguments are on many lines
+* constructors with arguments now always have each one on its own line
+
 ## 0.12.0-alpha3: Argument names and default returns
 
 * scalar and array arguments are now named after the constants and variables used in the specification,

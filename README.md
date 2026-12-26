@@ -14,6 +14,7 @@ This extension for [phpspec](http://phpspec.net/) provides a powerful code gener
 * constructor generation, same as method except:
     * it inserts constructor at the begining of the class
     * it promotes arguments to `private readonly` properties
+    * it puts each argument on its own line
 * named constructor generation (`beConstructedThrough()`), same as method except:
     * its return type is `self`
     * it creates the object with its arguments, if the constructor requires as many
@@ -100,8 +101,9 @@ use Vendor\Project\Service\Filesystem;
 
 class TextEditor
 {
-    public function __construct(private readonly Filesystem $filesystem)
-    {
+    public function __construct(
+        private readonly Filesystem $filesystem,
+    ) {
     }
 
     public function open(string $filename, bool $forceFileCreation): File

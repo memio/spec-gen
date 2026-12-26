@@ -8,7 +8,7 @@ class MyClass
         private readonly int $argument1,
         private readonly float $argument2,
         private readonly string $argument3,
-        private readonly bool $argument4
+        private readonly bool $argument4,
     ) {
     }
 }

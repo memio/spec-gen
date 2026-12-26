@@ -9,7 +9,7 @@ class MyClass
     public static function fromRow(
         string $argument1,
         int $argument2,
-        DateTimeInterface $dateTime
+        DateTimeInterface $dateTime,
     ): self {
         return new self();
     }

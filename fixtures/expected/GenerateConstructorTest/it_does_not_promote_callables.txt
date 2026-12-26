@@ -8,7 +8,7 @@ class MyClass
 
     public function __construct(
         callable $argument1,
-        private readonly int $argument2
+        private readonly int $argument2,
     ) {
         $this->argument1 = $argument1;
     }

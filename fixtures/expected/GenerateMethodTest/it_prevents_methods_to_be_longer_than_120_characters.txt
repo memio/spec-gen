@@ -12,7 +12,7 @@ class MyClass
         int $argument5,
         int $argument6,
         int $argument7,
-        int $argument8
+        int $argument8,
     ): void {
     }
 }

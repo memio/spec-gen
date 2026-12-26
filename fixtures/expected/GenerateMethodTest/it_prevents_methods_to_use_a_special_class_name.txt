@@ -8,7 +8,7 @@ class MyClass
         string $argument1,
         float $argument2,
         int $argument3,
-        bool $argument4
+        bool $argument4,
     ): void {
     }
 }
