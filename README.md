@@ -128,6 +128,7 @@ phpspec only tells SpecGen the values of the arguments, so it reads their names 
 | `$this->check($encryptedCookie)`                               | `$encryptedCookie` |
 | `$this->check(self::INVALID_COOKIE)`, then `self::COOKIE`      | `$cookie`          |
 | `$this->check('a3f5')`                                         | `$argument`        |
+| `$this->check(self::INVALID_COOKIE)` only                      | `$cookie`          |
 
 When examples use different names, SpecGen picks the most frequent one.
 Objects are named after their type.

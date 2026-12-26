@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.12.0-alpha6: Named constructors, loops, shorter argument names
+
+* fixed named constructors which called the constructor without its arguments, when both are generated together
+* argument types are now also guessed from the arrays that examples loop on, or `mixed` when they can't be read
+* argument names no longer start with a word describing the example, e.g. `self::INVALID_COOKIE` gives `$cookie`
+
 ## 0.12.0-alpha5: Types and default values from all examples
 
 * arguments can now be `null` when an example passes `null`, e.g. `?array $options`

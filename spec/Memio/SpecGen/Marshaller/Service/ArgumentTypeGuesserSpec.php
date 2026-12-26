@@ -87,6 +87,20 @@ class ArgumentTypeGuesserSpec extends ObjectBehavior
         $this->guess(['a'], $this->filename, 'check')->shouldBe(['string', 'int']);
     }
 
+    function it_reads_the_types_of_values_in_loops(): void
+    {
+        $this->givenExample('$this->check(5, 5); foreach (["", true] as $a) { $this->check($a, 5); } $values = [1.5, null]; foreach ($values as $b) { $this->check(5, $b); }');
+
+        $this->guess([5, 5], $this->filename, 'check')->shouldBe(['int|string|bool', '?float']);
+    }
+
+    function it_is_mixed_when_the_values_of_a_loop_cannot_be_read(): void
+    {
+        $this->givenExample('$this->check(5, 5); foreach ($unknown as $a) { $this->check($a, 5); } foreach ([[1, 2]] as [$b, $c]) { $this->check(5, $c); }');
+
+        $this->guess([5, 5], $this->filename, 'check')->shouldBe(['mixed', 'mixed']);
+    }
+
     function it_is_mixed_when_there_is_nothing_else_than_null(): void
     {
         $this->givenExample('$this->check(null);');

@@ -220,6 +220,18 @@ class ReturnTypeGuesserSpec extends ObjectBehavior
         ), 'myMethod')->shouldReturn('void');
     }
 
+    function it_ignores_values_of_loops_which_cannot_be_read(): void
+    {
+        $this->guess($this->specificationWith(
+            <<<'PHP'
+                foreach (MyClass::NAMES as $name) {
+                    $this->myMethod($name)->shouldBe($name);
+                }
+                $this->myMethod('red')->shouldBe('red');
+                PHP,
+        ), 'myMethod')->shouldReturn('string');
+    }
+
     function it_does_not_guess_void_when_an_example_uses_the_value_in_an_unknown_way(): void
     {
         $this->guess($this->specificationWith(

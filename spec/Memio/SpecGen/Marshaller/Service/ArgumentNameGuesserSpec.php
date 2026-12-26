@@ -64,11 +64,39 @@ class ArgumentNameGuesserSpec extends ObjectBehavior
         $this->guess($this->filename, 'check')->shouldBe(['notes']);
     }
 
-    function it_uses_the_name_of_a_special_case_when_there_are_no_other_ones(): void
+    function it_removes_the_special_case_when_there_are_no_other_names(): void
     {
         $this->givenExample('$this->check(self::INVALID_COOKIE);');
 
-        $this->guess($this->filename, 'check')->shouldBe(['invalidCookie']);
+        $this->guess($this->filename, 'check')->shouldBe(['cookie']);
+    }
+
+    function it_removes_many_words(): void
+    {
+        $this->givenExample('$this->check(self::NON_EXISTING_ID, self::NULL_ASSET, self::VALID_VALUE);');
+
+        $this->guess($this->filename, 'check')->shouldBe(['id', 'asset', 'value']);
+    }
+
+    function it_keeps_words_that_are_the_whole_name_or_have_another_meaning(): void
+    {
+        $this->givenExample('$this->check(self::INVALID, $validUntil, $valid, self::NULL_2, self::VALIDITY);');
+
+        $this->guess($this->filename, 'check')->shouldBe(['invalid', 'validUntil', 'valid', 'null2', 'validity']);
+    }
+
+    function it_keeps_words_that_tell_arguments_apart(): void
+    {
+        $this->givenExample('$this->check($id, $otherId);');
+
+        $this->guess($this->filename, 'check')->shouldBe(['id', 'otherId']);
+    }
+
+    function it_removes_levels_when_examples_use_different_ones(): void
+    {
+        $this->givenExample('$this->check(self::LOW_PRIORITY, $highScore); $this->check(self::HIGH_PRIORITY, $highScore);');
+
+        $this->guess($this->filename, 'check')->shouldBe(['priority', 'highScore']);
     }
 
     function it_reads_the_arguments_of_methods_that_throw_exceptions(): void

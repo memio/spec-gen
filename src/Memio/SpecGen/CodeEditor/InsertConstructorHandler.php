@@ -14,14 +14,19 @@ declare(strict_types=1);
 namespace Memio\SpecGen\CodeEditor;
 
 use Gnugat\Redaktilo\Editor;
+use Memio\Model\Argument;
+use Memio\Model\Method;
 use Memio\PrettyPrinter\PrettyPrinter;
 use Memio\SpecGen\CommandBus\Command;
 use Memio\SpecGen\CommandBus\CommandHandler;
+use Memio\SpecGen\GenerateNamedConstructor\NamedConstructorBody;
 
 class InsertConstructorHandler implements CommandHandler
 {
     public const CONSTRUCTOR = '/function __construct\(/';
     public const PLACEHOLDER = '/^    private function __construct\(\)\R    \{\R    \}$/m';
+    /** Named constructors generated when there was no constructor yet */
+    public const NAMED_CONSTRUCTOR = '/^(    public static function \w+\(([^{]*)\): self(?:\n    \{| \{)\n)        return new self\(\);$/m';
     public const METHOD = '/^    public function /';
     public const CLASS_ENDING = '/^}$/';
 
@@ -66,6 +71,19 @@ class InsertConstructorHandler implements CommandHandler
         }
         $generatedCode = $this->prettyPrinter->generateCode($command->method);
         $code = (string) preg_replace_callback(self::PLACEHOLDER, static fn (): string => $generatedCode, $code, 1);
+        $code = (string) preg_replace_callback(
+            self::NAMED_CONSTRUCTOR,
+            fn (array $matches): string => $matches[1].$this->generateNamedConstructorBody($matches[2], $command->method),
+            $code,
+        );
         $command->file->setLines(explode("\n", $code));
+    }
+
+    private function generateNamedConstructorBody(string $parameters, Method $constructor): string
+    {
+        preg_match_all('/\$(\w+)/', $parameters, $matches);
+        $required = array_filter($constructor->arguments, static fn (Argument $argument): bool => null === $argument->defaultValue);
+
+        return NamedConstructorBody::generate($matches[1], count($required), count($constructor->arguments));
     }
 }

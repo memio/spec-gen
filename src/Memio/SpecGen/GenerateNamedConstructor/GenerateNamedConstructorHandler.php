@@ -68,15 +68,14 @@ class GenerateNamedConstructorHandler implements CommandHandler
     {
         if (!method_exists($class, '__construct')) {
             // phpspec then offers to generate a private constructor, without arguments
-            return '        return new self();';
+            return NamedConstructorBody::WITHOUT_ARGUMENTS;
         }
         $constructor = new \ReflectionMethod($class, '__construct');
-        $count = count($arguments);
-        if ($count < $constructor->getNumberOfRequiredParameters() || $count > $constructor->getNumberOfParameters()) {
-            return "        throw new \\BadMethodCallException('Mismatch between the number of arguments of the factory method and constructor');";
-        }
-        $variables = array_map(static fn (Argument $argument): string => '$'.$argument->name, $arguments);
 
-        return '        return new self('.implode(', ', $variables).');';
+        return NamedConstructorBody::generate(
+            array_map(static fn (Argument $argument): string => $argument->name, $arguments),
+            $constructor->getNumberOfRequiredParameters(),
+            $constructor->getNumberOfParameters(),
+        );
     }
 }

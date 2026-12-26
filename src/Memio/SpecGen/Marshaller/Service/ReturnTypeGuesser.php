@@ -118,7 +118,11 @@ class ReturnTypeGuesser
                     if ($usage instanceof Expr\Assign && $usage->expr === $call) {
                         continue;
                     }
-                    $usageTypes = $this->guessFromUsage($usage, $example, $specification);
+                    // Values we can't read are ignored, the other examples tell the type
+                    $usageTypes = array_values(array_diff(
+                        $this->guessFromUsage($usage, $example, $specification),
+                        [ValueTypeGuesser::UNKNOWN],
+                    ));
                     $isAlwaysNull = $isAlwaysNull && ['null'] === $usageTypes;
                     $types = [...$types, ...$usageTypes];
                 }

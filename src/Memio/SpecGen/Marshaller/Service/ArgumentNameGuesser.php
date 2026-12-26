@@ -25,7 +25,7 @@ use PhpParser\Node\Expr;
  * + `$this->check('a3f5')`: we can't tell
  *
  * When examples disagree, it's the most frequent name,
- * and names like `INVALID_COOKIE` are only used if there are no other ones.
+ * and names like `INVALID_COOKIE` are only used, without their first word, if there are no other ones.
  */
 class ArgumentNameGuesser
 {
@@ -34,6 +34,8 @@ class ArgumentNameGuesser
         'another',
         'bad',
         'empty',
+        'existent',
+        'existing',
         'incorrect',
         'inexistent',
         'invalid',
@@ -43,11 +45,26 @@ class ArgumentNameGuesser
         'non',
         'nonexistent',
         'not',
+        'null',
         'other',
         'unknown',
         'unsupported',
         'wrong',
     ];
+
+    /** First words that are part of the name, unless examples use different ones, e.g. `LOW_PRIORITY` and `HIGH_PRIORITY` */
+    private const LEVELS = [
+        'high',
+        'higher',
+        'highest',
+        'low',
+        'lower',
+        'lowest',
+        'medium',
+    ];
+
+    /** With those words, `valid` is part of the name, e.g. `$validUntil` */
+    private const WORDS_AFTER_VALID = ['after', 'at', 'before', 'by', 'for', 'from', 'since', 'to', 'until'];
 
     public function __construct(
         private readonly ClassParser $classParser = new ClassParser(),
@@ -70,7 +87,15 @@ class ArgumentNameGuesser
             }
         }
 
-        return array_map($this->choose(...), $counts);
+        $names = array_map($this->choose(...), $counts);
+        $shortNames = array_map($this->removeSpecialCases(...), $names);
+        foreach ($names as $position => $name) {
+            // e.g. `$this->compare($id, $otherId)`
+            $isAmbiguous = 1 < count(array_keys($shortNames, $shortNames[$position], true));
+            $names[$position] = $isAmbiguous ? $name : $shortNames[$position];
+        }
+
+        return $names;
     }
 
     private function findName(Expr $value): ?string
@@ -97,16 +122,81 @@ class ArgumentNameGuesser
      */
     private function choose(array $counts): string
     {
-        $usualNames = array_filter($counts, $this->isUsual(...), ARRAY_FILTER_USE_KEY);
+        $counts = $this->rename($counts, $this->removeValid(...));
+        $counts = $this->rename($counts, fn (string $name): string => $this->removeLevel($name, array_map(strval(...), array_keys($counts))));
+        $usualNames = array_filter($counts, fn (string $name): bool => !in_array($this->split($name)[0], self::SPECIAL_CASES, true), ARRAY_FILTER_USE_KEY);
         $candidates = [] === $usualNames ? $counts : $usualNames;
 
         return (string) array_search(max($candidates), $candidates, true);
     }
 
-    private function isUsual(string $name): bool
+    /**
+     * @param array<string, int>       $counts
+     * @param callable(string): string $rename
+     *
+     * @return array<string, int>
+     */
+    private function rename(array $counts, callable $rename): array
     {
-        $firstWord = strtolower((string) preg_replace('/(?<=.)[A-Z0-9].*$/', '', $name));
+        $renamed = [];
+        foreach ($counts as $name => $count) {
+            $newName = $rename((string) $name);
+            $renamed[$newName] = ($renamed[$newName] ?? 0) + $count;
+        }
 
-        return !in_array($firstWord, self::SPECIAL_CASES, true);
+        return $renamed;
+    }
+
+    private function removeValid(string $name): string
+    {
+        [$firstWord, $rest] = $this->split($name);
+        $isRemovable = 'valid' === $firstWord && null !== $rest && !in_array($this->split($rest)[0], self::WORDS_AFTER_VALID, true);
+
+        return $isRemovable ? $rest : $name;
+    }
+
+    /**
+     * @param string[] $names
+     */
+    private function removeLevel(string $name, array $names): string
+    {
+        [$firstWord, $rest] = $this->split($name);
+        if (null === $rest || !in_array($firstWord, self::LEVELS, true)) {
+            return $name;
+        }
+        foreach ($names as $otherName) {
+            [$otherFirstWord, $otherRest] = $this->split($otherName);
+            $hasOtherLevel = $otherName !== $name && $otherRest === $rest && in_array($otherFirstWord, self::LEVELS, true);
+            if ($otherName === $rest || $hasOtherLevel) {
+                return $rest;
+            }
+        }
+
+        return $name;
+    }
+
+    private function removeSpecialCases(string $name): string
+    {
+        [$firstWord, $rest] = $this->split($name);
+        while (null !== $rest && in_array($firstWord, self::SPECIAL_CASES, true)) {
+            $name = $rest;
+            [$firstWord, $rest] = $this->split($name);
+        }
+
+        return $name;
+    }
+
+    /**
+     * @return array{string, string|null} the first word, and the name without it if PHP accepts it
+     */
+    private function split(string $name): array
+    {
+        if (1 !== preg_match('/^(.[^A-Z0-9]*)(.*)$/s', $name, $matches)) {
+            return [$name, null];
+        }
+        $rest = lcfirst($matches[2]);
+        $isValid = 1 === preg_match('/^[a-z_\x80-\xff]/i', $rest) && 'this' !== $rest;
+
+        return [strtolower($matches[1]), $isValid ? $rest : null];
     }
 }
