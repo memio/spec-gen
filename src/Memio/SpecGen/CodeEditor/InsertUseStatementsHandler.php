@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -17,15 +19,10 @@ use Memio\SpecGen\CommandBus\CommandHandler;
 
 class InsertUseStatementsHandler implements CommandHandler
 {
-    private $editor;
-    private $insertUseStatementHandler;
-
     public function __construct(
-        Editor $editor,
-        InsertUseStatementHandler $insertUseStatementHandler
+        private readonly Editor $editor,
+        private readonly InsertUseStatementHandler $insertUseStatementHandler,
     ) {
-        $this->editor = $editor;
-        $this->insertUseStatementHandler = $insertUseStatementHandler;
     }
 
     public function supports(Command $command): bool
@@ -37,6 +34,9 @@ class InsertUseStatementsHandler implements CommandHandler
     {
         foreach ($command->fullyQualifiedNames as $fullyQualifiedName) {
             $escapedFullyQualifiedClassName = addslashes($fullyQualifiedName->fullyQualifiedName);
+            if ($fullyQualifiedName->hasAlias()) {
+                $escapedFullyQualifiedClassName .= ' as '.$fullyQualifiedName->alias;
+            }
             if (!$this->editor->hasBelow($command->file, "/^use $escapedFullyQualifiedClassName;$/", 0)) {
                 $this->insertUseStatementHandler->handle(new InsertUseStatement($command->file, $fullyQualifiedName));
             }

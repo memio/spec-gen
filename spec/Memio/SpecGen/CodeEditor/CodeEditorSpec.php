@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -21,26 +23,26 @@ class CodeEditorSpec extends ObjectBehavior
 {
     const FILENAME = 'src/Vendor/Project/MyClass.php';
 
-    function let(CommandBus $commandBus, Editor $editor)
+    function let(CommandBus $commandBus, Editor $editor): void
     {
         $this->beConstructedWith($commandBus, $editor);
     }
 
-    function it_can_open_existing_files(File $file, Editor $editor)
+    function it_can_open_existing_files(File $file, Editor $editor): void
     {
         $editor->open(self::FILENAME)->willReturn($file);
 
         $this->open(self::FILENAME)->shouldBe($file);
     }
 
-    function it_can_save_files(File $file, Editor $editor)
+    function it_can_save_files(File $file, Editor $editor): void
     {
         $editor->save($file)->shouldBeCalled();
 
         $this->save($file);
     }
 
-    function it_handles_commands(Command $command, CommandBus $commandBus)
+    function it_handles_commands(Command $command, CommandBus $commandBus): void
     {
         $commandBus->handle($command)->shouldBeCalled();
 

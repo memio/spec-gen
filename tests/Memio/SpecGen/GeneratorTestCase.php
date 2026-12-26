@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Memio project.
  *
@@ -12,9 +14,12 @@
 namespace tests\Memio\SpecGen;
 
 use PHPUnit\Framework\TestCase;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 class GeneratorTestCase extends TestCase
 {
+    use ProphecyTrait;
+
     protected function getFixtureFilename(): string
     {
         $path = $this->getPath();
@@ -29,7 +34,12 @@ class GeneratorTestCase extends TestCase
         return $filename;
     }
 
-    protected function assertExpectedCode(string $actualFilename)
+    protected function getSpecFilename(): string
+    {
+        return __DIR__.'/../../../fixtures/spec/'.$this->getPath().'/'.$this->getMethod().'.txt';
+    }
+
+    protected function assertExpectedCode(string $actualFilename): void
     {
         $expectedFilename = __DIR__.'/../../../fixtures/expected/'.$this->getPath().'/'.$this->getMethod().'.txt';
 

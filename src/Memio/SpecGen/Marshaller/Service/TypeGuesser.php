@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -19,7 +21,7 @@ class TypeGuesser
 {
     public function guess($variable): string
     {
-        if (is_callable($variable)) {
+        if (!is_string($variable) && is_callable($variable)) {
             return 'callable';
         }
         if (!is_object($variable)) {
@@ -37,7 +39,20 @@ class TypeGuesser
             return get_parent_class($variable);
         }
 
-        return get_class($variable);
+        return $variable::class;
+    }
+
+    /**
+     * Same as `guess()`, when we only have the name of the type and not the value.
+     */
+    public function normalize(string $type): string
+    {
+        if ('Closure' === $type) {
+            return 'callable';
+        }
+        $interfaces = class_exists($type) ? class_implements($type) : [];
+
+        return [] === $interfaces ? $type : (string) current($interfaces);
     }
 
     private function getNonObjectType($variable): string
@@ -45,7 +60,10 @@ class TypeGuesser
         $normalizations = [
             'boolean' => 'bool',
             'integer' => 'int',
-            'NULL' => 'null',
+            'double' => 'float',
+            'NULL' => 'mixed',
+            'resource' => 'mixed',
+            'resource (closed)' => 'mixed',
         ];
         $type = gettype($variable);
         if (isset($normalizations[$type])) {

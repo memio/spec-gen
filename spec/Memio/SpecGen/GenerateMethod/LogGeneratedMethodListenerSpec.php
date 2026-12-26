@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -23,12 +25,12 @@ class LogGeneratedMethodListenerSpec extends ObjectBehavior
     const CLASS_NAME = 'MyClass';
     const METHOD_NAME = 'myMethod';
 
-    function let(ConsoleIO $io)
+    function let(ConsoleIO $io): void
     {
         $this->beConstructedWith($io);
     }
 
-    function it_logs_the_generated_method(ConsoleIO $io)
+    function it_logs_the_generated_method(ConsoleIO $io): void
     {
         $method = new Method(self::METHOD_NAME);
         $object = (new Objekt('Vendor\Project\\'.self::CLASS_NAME))
@@ -39,11 +41,12 @@ class LogGeneratedMethodListenerSpec extends ObjectBehavior
 
         $className = self::CLASS_NAME;
         $methodName = self::METHOD_NAME;
-        $io->write(<<<OUTPUT
+        $io->write(
+            <<<OUTPUT
 
-  <info>Generated <value>$className#$methodName</value></info>
+                  <info>Generated <value>$className#$methodName</value></info>
 
-OUTPUT
+                OUTPUT
         )->shouldBeCalled();
 
         $this->onGeneratedMethod($generatedMethod);

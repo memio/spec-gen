@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -12,27 +14,33 @@
 namespace Memio\SpecGen\Marshaller;
 
 use Memio\SpecGen\Marshaller\Model\ArgumentCollection;
+use Memio\SpecGen\Marshaller\Service\ArgumentNameGuesser;
+use Memio\SpecGen\Marshaller\Service\ArgumentTypeGuesser;
+use Memio\SpecGen\Marshaller\Service\DefaultArgumentGuesser;
 use Memio\SpecGen\Marshaller\Service\NameGuesser;
-use Memio\SpecGen\Marshaller\Service\TypeGuesser;
 
 class VariableArgumentMarshaller
 {
-    private $nameGuesser;
-    private $typeGuesser;
-
-    public function __construct(NameGuesser $nameGuesser, TypeGuesser $typeGuesser)
-    {
-        $this->nameGuesser = $nameGuesser;
-        $this->typeGuesser = $typeGuesser;
+    public function __construct(
+        private readonly NameGuesser $nameGuesser,
+        private readonly ArgumentTypeGuesser $argumentTypeGuesser,
+        private readonly ArgumentNameGuesser $argumentNameGuesser,
+        private readonly DefaultArgumentGuesser $defaultArgumentGuesser = new DefaultArgumentGuesser(),
+    ) {
     }
 
-    public function marshal(array $variables): array
+    public function marshal(array $variables, string $specFilename, string $methodName): array
     {
+        $specNames = $this->argumentNameGuesser->guess($specFilename, $methodName);
         $argumentCollection = new ArgumentCollection();
-        foreach ($variables as $variable) {
-            $type = $this->typeGuesser->guess($variable);
+        $types = $this->argumentTypeGuesser->guess(array_values($variables), $specFilename, $methodName);
+        $defaults = $this->defaultArgumentGuesser->guess($types, $specFilename, $methodName);
+        foreach ($defaults as $position => [$type, $defaultValue]) {
             $name = $this->nameGuesser->guess($type);
-            $argumentCollection->add($type, $name);
+            if (NameGuesser::GENERIC_NAME === $name) {
+                $name = $specNames[$position] ?? $name;
+            }
+            $argumentCollection->add($type, $name, $defaultValue);
         }
 
         return $argumentCollection->all();

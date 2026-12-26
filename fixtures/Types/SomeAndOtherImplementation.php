@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -13,11 +15,11 @@ namespace Memio\SpecGen\Fixtures\Types;
 
 class SomeAndOtherImplementation implements SomeInterface, OtherInterface
 {
-    public function doSomething()
+    public function doSomething(): void
     {
     }
 
-    public function doSomethingElse()
+    public function doSomethingElse(): void
     {
     }
 }

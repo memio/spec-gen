@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -16,17 +18,17 @@ use PhpSpec\ObjectBehavior;
 
 class NameGuesserSpec extends ObjectBehavior
 {
-    function it_uses_a_generic_name_for_non_object_arguments()
+    function it_uses_a_generic_name_for_non_object_arguments(): void
     {
         $this->guess('string')->shouldBe('argument');
     }
 
-    function it_names_object_arguments_after_their_type()
+    function it_names_object_arguments_after_their_type(): void
     {
         $this->guess('DateTime')->shouldBe('dateTime');
     }
 
-    function it_removes_interface_suffix_from_object_argument_names()
+    function it_removes_interface_suffix_from_object_argument_names(): void
     {
         $this->guess(SomeInterface::class)->shouldBe('some');
     }

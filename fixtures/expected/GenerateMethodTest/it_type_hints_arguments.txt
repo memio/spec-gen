@@ -9,7 +9,7 @@ class MyClass
     public function myMethod(
         DateTimeInterface $dateTime,
         array $argument1,
-        string $argument2
-    ) {
+        string $argument2,
+    ): void {
     }
 }

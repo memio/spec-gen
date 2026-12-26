@@ -1,5 +1,68 @@
 # CHANGELOG
 
+## 0.12.0-alpha6: Named constructors, loops, shorter argument names
+
+* fixed named constructors which called the constructor without its arguments, when both are generated together
+* argument types are now also guessed from the arrays that examples loop on, or `mixed` when they can't be read
+* argument names no longer start with a word describing the example, e.g. `self::INVALID_COOKIE` gives `$cookie`
+
+## 0.12.0-alpha5: Types and default values from all examples
+
+* arguments can now be `null` when an example passes `null`, e.g. `?array $options`
+* `null` arguments are now type hinted from the values of the other examples, instead of `mixed`
+* arguments now have a union type when examples pass different ones, e.g. `float|string $value`
+* arguments that some examples leave out now have a default value, e.g. `int $priority = 0`
+* methods which are always expected to return `null` now have the `void` return type, instead of `mixed`
+* imports are now inserted in alphabetical order
+* fixed imports, properties and a message added for a constructor or method that the class already has
+* fixed constructors not generated when phpspec had already added an empty private one, for a named constructor
+
+## 0.12.0-alpha4: Trailing commas, multiline constructors
+
+* added a comma after the last argument, when arguments are on many lines
+* constructors with arguments now always have each one on its own line
+
+## 0.12.0-alpha3: Argument names and default returns
+
+* scalar and array arguments are now named after the constants and variables used in the specification,
+  e.g. `$this->check(self::ENCRYPTED_COOKIE)` gives `string $encryptedCookie`
+* generated methods now return an empty value (e.g. `return '';`), so phpspec tells what it expected
+  instead of reporting a `TypeError`, except for the ones that return an object
+* allowed all Symfony Event Dispatcher 5.4, 6.x and 7.x versions
+
+## 0.12.0-alpha2: Tested on a real project
+
+* allowed nikic/php-parser 4.18, which other dependencies can require (e.g. psysh 0.11)
+* fixed methods inserted a second time when phpspec had already generated them as named constructors
+* added argument types and `: self` to generated named constructors (`beConstructedThrough()`)
+* classes with the same short name are now imported with an alias,
+  e.g. `use Vendor\Other\MyClass as OtherMyClass;`
+* return types are now also guessed from PHP functions, e.g. `shouldReturn(array_merge(...))`
+* return types are now the class rather than `object`, when an example gives the class
+  and another one uses the object's methods or properties
+
+## 0.12.0-alpha1: Return types, promoted properties, strict types
+
+Generated code:
+
+* added return types to methods, guessed from what the examples expect
+* constructor arguments are now promoted to `private readonly` properties,
+  except for `callable` ones (not allowed by PHP) and properties the class already has
+* added `declare(strict_types=1)` to classes (phpspec's custom class template is still used if there is one)
+* fixed strings that are also function names (e.g. `'end'`), which were type hinted as `callable`
+* `null` arguments are now type hinted as `mixed`
+
+Upgraded requirements:
+
+* Memio 4.0 (alpha)
+* PHP 8.1
+* phpspec 7.6 (which supports PHP up to 8.3)
+* Redaktilo 2.1
+* Symfony Event Dispatcher 5.4, 6.4 or 7.4
+* added nikic/php-parser 5
+
+Removed the Composer security bypass, Twig 3.32.1 can be installed with PHP 8.1.
+
 ## 0.11.0: Memio 3, PHP 8.0
 
 Upgraded requirements:

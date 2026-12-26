@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -21,11 +23,9 @@ class InsertUseStatementHandler implements CommandHandler
     public const NAME_SPACE = '/^namespace /';
     public const USE_STATEMENT = '/^use /';
 
-    private $editor;
-
-    public function __construct(Editor $editor)
-    {
-        $this->editor = $editor;
+    public function __construct(
+        private readonly Editor $editor,
+    ) {
     }
 
     public function supports(Command $command): bool
@@ -37,9 +37,21 @@ class InsertUseStatementHandler implements CommandHandler
     {
         $namespace = $command->fullyQualifiedName->namespace;
         $fullyQualifiedName = $command->fullyQualifiedName->fullyQualifiedName;
+        $hasAlias = $command->fullyQualifiedName->hasAlias();
+        if ($hasAlias) {
+            $fullyQualifiedName .= ' as '.$command->fullyQualifiedName->alias;
+        }
         $namespacePattern = '/^namespace '.addslashes($namespace).';$/';
         $useStatementPattern = '/^use '.addslashes($fullyQualifiedName).';$/';
-        if ($this->editor->hasBelow($command->file, $namespacePattern, 0) || $this->editor->hasBelow($command->file, $useStatementPattern, 0)) {
+        // Classes from the same namespace only have to be imported to get an alias
+        if ((!$hasAlias && $this->editor->hasBelow($command->file, $namespacePattern, 0)) || $this->editor->hasBelow($command->file, $useStatementPattern, 0)) {
+            return;
+        }
+        $generatedCode = 'use '.$fullyQualifiedName.';';
+        $nextLineNumber = $this->findNextUseStatement($command->file->getLines(), $fullyQualifiedName);
+        if (null !== $nextLineNumber) {
+            $this->editor->insertAbove($command->file, $generatedCode, $nextLineNumber);
+
             return;
         }
         $this->editor->jumpBelow($command->file, self::CLASS_ENDING, 0);
@@ -49,7 +61,32 @@ class InsertUseStatementHandler implements CommandHandler
             $this->editor->jumpAbove($command->file, self::NAME_SPACE);
             $this->editor->insertBelow($command->file, '');
         }
-        $generatedCode = 'use '.$fullyQualifiedName.';';
         $this->editor->insertBelow($command->file, $generatedCode);
+    }
+
+    /**
+     * Finds the first use statement that comes after the new one, in alphabetical order
+     * (the one PHP CS Fixer uses, with functions and constants after classes).
+     *
+     * @param string[] $lines
+     */
+    private function findNextUseStatement(array $lines, string $fullyQualifiedName): ?int
+    {
+        foreach ($lines as $lineNumber => $line) {
+            if (1 !== preg_match('/^use (function |const )?\\\\?([^;{]+)/', $line, $matches)) {
+                continue;
+            }
+            $isAfter = '' !== $matches[1] || strcasecmp($this->toSortable($matches[2]), $this->toSortable($fullyQualifiedName)) > 0;
+            if ($isAfter) {
+                return $lineNumber;
+            }
+        }
+
+        return null;
+    }
+
+    private function toSortable(string $fullyQualifiedName): string
+    {
+        return str_replace('\\', ' ', $fullyQualifiedName);
     }
 }

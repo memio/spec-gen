@@ -1,0 +1,11 @@
+<?php
+
+namespace Vendor\Project;
+
+class MyClass
+{
+    public function myMethod(string $encryptedCookie, int $maxAge): string
+    {
+        return '';
+    }
+}

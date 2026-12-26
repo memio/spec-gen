@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -26,11 +28,9 @@ use Memio\SpecGen\CodeEditor\InsertUseStatements;
  */
 class InsertGeneratedMethodListener
 {
-    private $codeEditor;
-
-    public function __construct(CodeEditor $codeEditor)
-    {
-        $this->codeEditor = $codeEditor;
+    public function __construct(
+        private readonly CodeEditor $codeEditor,
+    ) {
     }
 
     public function onGeneratedMethod(GeneratedMethod $generatedMethod): void

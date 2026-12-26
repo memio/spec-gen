@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -21,17 +23,15 @@ use PhpSpec\Locator\Resource;
  */
 class ConstructorGenerator implements Generator
 {
-    private $commandBus;
-
-    public function __construct(CommandBus $commandBus)
-    {
-        $this->commandBus = $commandBus;
+    public function __construct(
+        private readonly CommandBus $commandBus,
+    ) {
     }
 
     public function supports(
         Resource $resource,
         string $generation,
-        array $data
+        array $data,
     ): bool {
         return 'method' === $generation && '__construct' === $data['name'];
     }
@@ -42,14 +42,12 @@ class ConstructorGenerator implements Generator
             $resource->getSrcFilename(),
             $resource->getSrcClassName(),
             $data['name'],
-            $data['arguments']
+            $data['arguments'],
+            $resource->getSpecFilename(),
         );
         $this->commandBus->handle($generateConstructor);
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function getPriority(): int
     {
         return 1;

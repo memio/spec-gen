@@ -1,0 +1,13 @@
+<?php
+
+namespace Vendor\Project;
+
+use DateTimeImmutable;
+
+class MyClass
+{
+    public function myMethod(): ?DateTimeImmutable
+    {
+        return null;
+    }
+}

@@ -6,10 +6,8 @@ use DateTimeInterface;
 
 class MyClass
 {
-    private $dateTime;
-
-    public function __construct(DateTimeInterface $dateTime)
-    {
-        $this->dateTime = $dateTime;
+    public function __construct(
+        private readonly DateTimeInterface $dateTime,
+    ) {
     }
 }

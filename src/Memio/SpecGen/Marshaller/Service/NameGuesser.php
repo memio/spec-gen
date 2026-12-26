@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the memio/spec-gen package.
  *
@@ -13,22 +15,26 @@ namespace Memio\SpecGen\Marshaller\Service;
 
 class NameGuesser
 {
+    /** For the types that don't tell what the argument is */
+    public const GENERIC_NAME = 'argument';
+
     private const NON_OBJECT_TYPES = [
         'string',
         'bool',
         'int',
-        'double',
+        'float',
         'callable',
-        'resource',
         'array',
-        'null',
         'mixed',
+        'iterable',
+        'object',
     ];
 
     public function guess(string $type): string
     {
-        if (in_array($type, self::NON_OBJECT_TYPES, true)) {
-            return 'argument';
+        $type = ltrim($type, '?');
+        if (str_contains($type, '|') || in_array($type, self::NON_OBJECT_TYPES, true)) {
+            return self::GENERIC_NAME;
         }
         $nameSpaceBits = explode('\\', $type);
         $name = lcfirst(end($nameSpaceBits));

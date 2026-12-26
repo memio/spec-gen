@@ -1,0 +1,13 @@
+<?php
+
+namespace spec\Vendor\Project;
+
+use PhpSpec\ObjectBehavior;
+
+class MyClassSpec extends ObjectBehavior
+{
+    function it_calls_my_method()
+    {
+        $this->myMethod(new \DateTime());
+    }
+}
