@@ -14,8 +14,8 @@ declare(strict_types=1);
 namespace spec\Memio\SpecGen\Marshaller;
 
 use Memio\SpecGen\Marshaller\Service\ArgumentNameGuesser;
+use Memio\SpecGen\Marshaller\Service\ArgumentTypeGuesser;
 use Memio\SpecGen\Marshaller\Service\NameGuesser;
-use Memio\SpecGen\Marshaller\Service\TypeGuesser;
 use PhpSpec\ObjectBehavior;
 use PHPUnit\Framework\Assert;
 
@@ -26,18 +26,18 @@ class VariableArgumentMarshallerSpec extends ObjectBehavior
     const SPEC_FILE_NAME = 'spec/Vendor/Project/MyClassSpec.php';
     const METHOD_NAME = 'myMethod';
 
-    function let(NameGuesser $nameGuesser, TypeGuesser $typeGuesser, ArgumentNameGuesser $argumentNameGuesser): void
+    function let(NameGuesser $nameGuesser, ArgumentTypeGuesser $argumentTypeGuesser, ArgumentNameGuesser $argumentNameGuesser): void
     {
-        $this->beConstructedWith($nameGuesser, $typeGuesser, $argumentNameGuesser);
+        $this->beConstructedWith($nameGuesser, $argumentTypeGuesser, $argumentNameGuesser);
         $argumentNameGuesser->guess(self::SPEC_FILE_NAME, self::METHOD_NAME)->willReturn(['name']);
     }
 
-    function it_converts_array_of_variables_into_array_of_arguments(NameGuesser $nameGuesser, TypeGuesser $typeGuesser): void
+    function it_converts_array_of_variables_into_array_of_arguments(NameGuesser $nameGuesser, ArgumentTypeGuesser $argumentTypeGuesser): void
     {
         $variable = new \DateTime();
         $variables = [$variable];
 
-        $typeGuesser->guess($variable)->willReturn(self::ARGUMENT_TYPE);
+        $argumentTypeGuesser->guess($variables, self::SPEC_FILE_NAME, self::METHOD_NAME)->willReturn([self::ARGUMENT_TYPE]);
         $nameGuesser->guess(self::ARGUMENT_TYPE)->willReturn(self::ARGUMENT_NAME);
 
         $arguments = $this->marshal($variables, self::SPEC_FILE_NAME, self::METHOD_NAME)->getWrappedObject();
@@ -46,10 +46,9 @@ class VariableArgumentMarshallerSpec extends ObjectBehavior
         Assert::assertSame(self::ARGUMENT_NAME, $argument->name);
     }
 
-    function it_uses_the_names_from_the_specification_when_the_type_gives_none(NameGuesser $nameGuesser, TypeGuesser $typeGuesser): void
+    function it_uses_the_names_from_the_specification_when_the_type_gives_none(NameGuesser $nameGuesser, ArgumentTypeGuesser $argumentTypeGuesser): void
     {
-        $typeGuesser->guess('Arthur')->willReturn('string');
-        $typeGuesser->guess(42)->willReturn('int');
+        $argumentTypeGuesser->guess(['Arthur', 42], self::SPEC_FILE_NAME, self::METHOD_NAME)->willReturn(['string', 'int']);
         $nameGuesser->guess('string')->willReturn('argument');
         $nameGuesser->guess('int')->willReturn('argument');
 

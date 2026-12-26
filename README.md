@@ -4,7 +4,7 @@ This extension for [phpspec](http://phpspec.net/) provides a powerful code gener
 
 * method generation:
     * it inserts method at the end of the class
-    * it typehints arguments (uses interface when possible)
+    * it typehints arguments (uses interface when possible, and `?` if an example passes `null`)
     * it adds a return type, guessed from what the examples expect
     * it names object arguments after their type (strips `Interface` suffix from names)
     * it names scalar and array arguments after the constants and variables used in the examples,

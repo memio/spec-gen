@@ -42,6 +42,19 @@ class TypeGuesser
         return $variable::class;
     }
 
+    /**
+     * Same as `guess()`, when we only have the name of the type and not the value.
+     */
+    public function normalize(string $type): string
+    {
+        if ('Closure' === $type) {
+            return 'callable';
+        }
+        $interfaces = class_exists($type) ? class_implements($type) : [];
+
+        return [] === $interfaces ? $type : (string) current($interfaces);
+    }
+
     private function getNonObjectType($variable): string
     {
         $normalizations = [

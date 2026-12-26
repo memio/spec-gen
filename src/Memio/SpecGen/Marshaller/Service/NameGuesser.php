@@ -26,11 +26,14 @@ class NameGuesser
         'callable',
         'array',
         'mixed',
+        'iterable',
+        'object',
     ];
 
     public function guess(string $type): string
     {
-        if (in_array($type, self::NON_OBJECT_TYPES, true)) {
+        $type = ltrim($type, '?');
+        if (str_contains($type, '|') || in_array($type, self::NON_OBJECT_TYPES, true)) {
             return self::GENERIC_NAME;
         }
         $nameSpaceBits = explode('\\', $type);

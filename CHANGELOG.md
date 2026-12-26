@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 0.12.0-alpha5: Nullable arguments
+
+* arguments can now be `null` when an example passes `null`, e.g. `?array $options`
+* `null` arguments are now type hinted from the values of the other examples, instead of `mixed`
+
 ## 0.12.0-alpha4: Trailing commas, multiline constructors
 
 * added a comma after the last argument, when arguments are on many lines

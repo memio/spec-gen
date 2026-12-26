@@ -17,7 +17,6 @@ use Memio\Model\File;
 use Memio\Model\Method;
 use Memio\Model\Objekt;
 use Memio\Model\Property;
-use Memio\Model\Type;
 use Memio\SpecGen\CommandBus\Command;
 use Memio\SpecGen\CommandBus\CommandHandler;
 use Memio\SpecGen\Marshaller\Service\ClassImporter;
@@ -46,7 +45,7 @@ class GenerateConstructorHandler implements CommandHandler
         $arguments = $this->variableArgumentMarshaller->marshal($command->arguments, $command->specFileName, $command->methodName);
         $assignments = [];
         foreach ($arguments as $argument) {
-            $argument->type = new Type($this->classImporter->import($file, $argument->type->getName()));
+            $argument->type = $this->classImporter->importType($file, $argument->type);
             $method->addArgument($argument);
             $hasProperty = property_exists($command->fullyQualifiedName, $argument->name);
             if (!$hasProperty && 'callable' !== $argument->type->getName()) {

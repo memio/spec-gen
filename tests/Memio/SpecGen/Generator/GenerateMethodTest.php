@@ -228,4 +228,29 @@ class GenerateMethodTest extends GeneratorTestCase
 
         $this->assertExpectedCode($filename);
     }
+
+    /**
+     * @test
+     */
+    public function it_type_hints_arguments_which_can_be_null(): void
+    {
+        $filename = $this->getFixtureFilename();
+
+        $resource = $this->prophesize(Resource::class);
+        $resource->getSpecFilename()->willReturn($this->getSpecFilename());
+        $resource->getSrcFilename()->willReturn($filename);
+        $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
+        $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+
+        $this->methodGenerator->generate($resource->reveal(), [
+            'name' => 'myMethod',
+            'arguments' => [
+                'options',
+                ['size' => 'S'],
+                null,
+            ],
+        ]);
+
+        $this->assertExpectedCode($filename);
+    }
 }

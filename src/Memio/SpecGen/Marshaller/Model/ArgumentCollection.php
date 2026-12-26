@@ -42,7 +42,8 @@ class ArgumentCollection
                 } while (in_array($name.$numbers[$name], $names, true));
                 $name .= $numbers[$name];
             }
-            $arguments[] = new Argument($argument->type->name, $name);
+            $argument->name = $name;
+            $arguments[] = $argument;
         }
 
         return $arguments;

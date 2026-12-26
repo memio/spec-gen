@@ -43,6 +43,13 @@ class ClassImporter
         return ($isMarkedAsNullable ? '?' : '').implode('|', $names);
     }
 
+    public function importType(File $file, Type $type): Type
+    {
+        $isMarkedAsNullable = $type->isNullable && !$type->isUnionType;
+
+        return new Type($this->import($file, ($isMarkedAsNullable ? '?' : '').$type->getName()));
+    }
+
     private function importClass(File $file, string $class): string
     {
         $names = $this->findNames($file);

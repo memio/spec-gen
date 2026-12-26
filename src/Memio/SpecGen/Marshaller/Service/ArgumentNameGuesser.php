@@ -14,10 +14,7 @@ declare(strict_types=1);
 namespace Memio\SpecGen\Marshaller\Service;
 
 use PhpParser\Node;
-use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
-use PhpParser\Node\Scalar;
-use PhpParser\NodeFinder;
 
 /**
  * phpspec only gives the values of the arguments,
@@ -54,6 +51,7 @@ class ArgumentNameGuesser
 
     public function __construct(
         private readonly SpecificationParser $specificationParser = new SpecificationParser(),
+        private readonly ArgumentFinder $argumentFinder = new ArgumentFinder(),
     ) {
     }
 
@@ -62,14 +60,9 @@ class ArgumentNameGuesser
      */
     public function guess(string $specFilename, string $methodName): array
     {
-        $specification = $this->specificationParser->parse($specFilename);
-        if (null === $specification) {
-            return [];
-        }
         $counts = [];
-        $calls = (new NodeFinder())->findInstanceOf($specification->getMethods(), Expr\MethodCall::class);
-        foreach ($calls as $call) {
-            foreach ($this->findArguments($call, strtolower($methodName)) as $position => $value) {
+        foreach ($this->argumentFinder->find($this->specificationParser->parse($specFilename), $methodName) as [$arguments]) {
+            foreach ($arguments as $position => $value) {
                 $name = $this->findName($value);
                 if (null !== $name) {
                     $counts[$position][$name] = ($counts[$position][$name] ?? 0) + 1;
@@ -78,56 +71,6 @@ class ArgumentNameGuesser
         }
 
         return array_map($this->choose(...), $counts);
-    }
-
-    /**
-     * @return Expr[] what the call passes to the method, empty if it calls another one
-     */
-    private function findArguments(Expr\MethodCall $call, string $methodName): array
-    {
-        if (!$call->name instanceof Node\Identifier || $call->isFirstClassCallable()) {
-            return [];
-        }
-        $name = $call->name->toLowerString();
-        $arguments = $call->getArgs();
-        // `during('check', [$cookie])` and `beConstructedThrough('fromRow', [$row])`
-        if (in_array($name, ['during', 'beconstructedthrough'], true)) {
-            $calledMethod = $arguments[0]->value ?? null;
-            $list = $arguments[1]->value ?? null;
-            $isCalled = $calledMethod instanceof Scalar\String_
-                && $methodName === strtolower($calledMethod->value)
-                && $list instanceof Expr\Array_;
-
-            return $isCalled ? $this->findValues($list->items) : [];
-        }
-        $isOnObject = $call->var instanceof Expr\Variable && 'this' === $call->var->name;
-        $names = $isOnObject
-            ? [$methodName, 'beconstructed'.$methodName, 'beconstructedthrough'.$methodName]
-            : ['during'.$methodName];
-        if ($isOnObject && '__construct' === $methodName) {
-            $names = ['beconstructedwith'];
-        }
-
-        return in_array($name, $names, true) ? $this->findValues($arguments) : [];
-    }
-
-    /**
-     * @param array<Arg|Node|null> $items arguments, or items of an array
-     *
-     * @return Expr[]
-     */
-    private function findValues(array $items): array
-    {
-        $values = [];
-        foreach ($items as $item) {
-            // From there we can't tell the position of the arguments
-            if (null === $item || $item->unpack || null !== ($item->name ?? $item->key ?? null)) {
-                break;
-            }
-            $values[] = $item->value;
-        }
-
-        return $values;
     }
 
     private function findName(Expr $value): ?string

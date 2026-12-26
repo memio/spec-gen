@@ -15,14 +15,14 @@ namespace Memio\SpecGen\Marshaller;
 
 use Memio\SpecGen\Marshaller\Model\ArgumentCollection;
 use Memio\SpecGen\Marshaller\Service\ArgumentNameGuesser;
+use Memio\SpecGen\Marshaller\Service\ArgumentTypeGuesser;
 use Memio\SpecGen\Marshaller\Service\NameGuesser;
-use Memio\SpecGen\Marshaller\Service\TypeGuesser;
 
 class VariableArgumentMarshaller
 {
     public function __construct(
         private readonly NameGuesser $nameGuesser,
-        private readonly TypeGuesser $typeGuesser,
+        private readonly ArgumentTypeGuesser $argumentTypeGuesser,
         private readonly ArgumentNameGuesser $argumentNameGuesser,
     ) {
     }
@@ -31,8 +31,8 @@ class VariableArgumentMarshaller
     {
         $specNames = $this->argumentNameGuesser->guess($specFilename, $methodName);
         $argumentCollection = new ArgumentCollection();
-        foreach (array_values($variables) as $position => $variable) {
-            $type = $this->typeGuesser->guess($variable);
+        $types = $this->argumentTypeGuesser->guess(array_values($variables), $specFilename, $methodName);
+        foreach ($types as $position => $type) {
             $name = $this->nameGuesser->guess($type);
             if (NameGuesser::GENERIC_NAME === $name) {
                 $name = $specNames[$position] ?? $name;
