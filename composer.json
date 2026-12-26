@@ -26,12 +26,12 @@
     },
     "require": {
         "gnugat/redaktilo": "^2.1",
-        "memio/memio": "^4.0.0-alpha4",
-        "memio/linter": "^4.0.0-alpha3",
-        "memio/model": "^4.0.0-alpha4",
-        "memio/pretty-printer": "^4.0.0-alpha3",
-        "memio/twig-template-engine": "^4.0.0-alpha6",
-        "memio/validator": "^4.0.0-alpha3",
+        "memio/memio": "^4.1",
+        "memio/linter": "^4.1",
+        "memio/model": "^4.1",
+        "memio/pretty-printer": "^4.1",
+        "memio/twig-template-engine": "^4.1",
+        "memio/validator": "^4.1",
         "nikic/php-parser": "^4.18 || ^5.0",
         "php": "^8.1",
         "phpspec/phpspec": "^7.6",
@@ -47,7 +47,5 @@
     },
     "config": {
         "sort-packages": true
-    },
-    "minimum-stability": "alpha",
-    "prefer-stable": true
+    }
 }

@@ -32,11 +32,8 @@ This extension for [phpspec](http://phpspec.net/) provides a powerful code gener
 First install it using [Composer](https://getcomposer.org/download):
 
 ```console
-composer require --dev "memio/spec-gen:^0.12.0@alpha" "memio/memio:^4.0@alpha" "memio/linter:^4.0@alpha" "memio/model:^4.0@alpha" "memio/pretty-printer:^4.0@alpha" "memio/twig-template-engine:^4.0@alpha" "memio/validator:^4.0@alpha"
+composer require --dev memio/spec-gen:^0.12
 ```
-
-> **Note**: v0.12 is an alpha because it needs Memio 4, which is one too.
-> Composer only installs alphas that your project asks for, hence the long list of packages.
 
 Then enable it in `phpspec.yml`:
 
