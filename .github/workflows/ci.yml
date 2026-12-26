@@ -8,12 +8,19 @@ on:
 
 jobs:
   qa:
-    name: QA (PHP ${{ matrix.php }})
+    name: QA (PHP ${{ matrix.php }}, phpspec ${{ matrix.phpspec }})
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
-        php: ['8.1', '8.3']
+        include:
+          - { php: '8.1', phpspec: '7' }
+          - { php: '8.3', phpspec: '7' }
+          - { php: '8.2', phpspec: '8' }
+          - { php: '8.3', phpspec: '8' }
+          - { php: '8.4', phpspec: '8' }
+          - { php: '8.5', phpspec: '8' }
+          - { php: '8.6', phpspec: '8' }
 
     steps:
       - name: Checkout
@@ -38,15 +45,18 @@ jobs:
           restore-keys: ${{ runner.os }}-composer-
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-progress --optimize-autoloader
+        run: composer update --with 'phpspec/phpspec:^${{ matrix.phpspec }}.0' --prefer-dist --no-progress --optimize-autoloader
 
       - name: Check coding standards
+        if: matrix.php == '8.1'
         run: vendor/bin/php-cs-fixer fix --dry-run --verbose
 
       - name: Run PHPStan
+        if: matrix.php != '8.6'
         run: vendor/bin/phpstan analyze --memory-limit=256M
 
       - name: Run Rector
+        if: matrix.php == '8.1'
         run: vendor/bin/rector process --dry-run
 
       - name: Run phpspec

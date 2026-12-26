@@ -32,7 +32,7 @@ This extension for [phpspec](http://phpspec.net/) provides a powerful code gener
 First install it using [Composer](https://getcomposer.org/download):
 
 ```console
-composer require --dev memio/spec-gen:^0.12
+composer require --dev memio/spec-gen:^0.13
 ```
 
 Then enable it in `phpspec.yml`:
@@ -44,7 +44,8 @@ extensions:
 
 > **Version guide**:
 >
-> * using phpspec 7 and PHP 8.1 to 8.3? Then use spec-gen v0.12
+> * using phpspec 8 and PHP 8.2 to 8.6? Then use spec-gen v0.13
+> * using phpspec 7 and PHP 8.1 to 8.3? Then use spec-gen v0.13
 > * using phpspec 6 and PHP 8.0? Then use spec-gen v0.11
 > * using phpspec 6 and PHP 7? Then use spec-gen v0.10
 > * using phpspec 5? Then use spec-gen v0.9
