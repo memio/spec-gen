@@ -21,18 +21,18 @@ use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PhpParser\ParserFactory;
 
-class SpecificationParser
+class ClassParser
 {
     /**
      * @return Stmt\Class_|null null if the file doesn't exist, or has a syntax error
      */
-    public function parse(string $specFilename): ?Stmt\Class_
+    public function parse(string $filename): ?Stmt\Class_
     {
-        if (!is_file($specFilename)) {
+        if (!is_file($filename)) {
             return null;
         }
         try {
-            $statements = (new ParserFactory())->createForHostVersion()->parse((string) file_get_contents($specFilename));
+            $statements = (new ParserFactory())->createForHostVersion()->parse((string) file_get_contents($filename));
         } catch (Error) {
             return null;
         }

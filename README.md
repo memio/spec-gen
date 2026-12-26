@@ -5,6 +5,7 @@ This extension for [phpspec](http://phpspec.net/) provides a powerful code gener
 * method generation:
     * it inserts method at the end of the class
     * it typehints arguments (uses interface when possible, and `?` if an example passes `null`)
+    * it adds a default value to the arguments that some examples leave out
     * it adds a return type, guessed from what the examples expect
     * it names object arguments after their type (strips `Interface` suffix from names)
     * it names scalar and array arguments after the constants and variables used in the examples,
@@ -18,7 +19,7 @@ This extension for [phpspec](http://phpspec.net/) provides a powerful code gener
 * named constructor generation (`beConstructedThrough()`), same as method except:
     * its return type is `self`
     * it creates the object with its arguments, if the constructor requires as many
-* it imports classes with an alias, when their short name is already used in the file
+* it imports classes in alphabetical order, with an alias when their short name is already used in the file
 * class generation, with `declare(strict_types=1)`
 
 > **Note**: SpecGen uses your phpspec template for classes if you have one,
@@ -143,6 +144,7 @@ SpecGen reads the examples to guess the return type:
 | `$this->createdAt()->shouldHaveType(DateTimeImmutable::class)` | `DateTimeImmutable` |
 | `$this->with('x')->shouldReturn($this)`                      | `static`            |
 | `$this->add($user)`                                          | `void`              |
+| `$this->add($user)->shouldReturn(null)` in all examples      | `void`              |
 | anything it can't guess from                                 | `mixed`             |
 
 The method then returns an empty value of that type, which is an object only for `static`:

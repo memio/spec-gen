@@ -122,4 +122,50 @@ class GenerateConstructorTest extends GeneratorTestCase
 
         $this->assertExpectedCode($filename);
     }
+
+    /**
+     * @test
+     */
+    public function it_replaces_the_empty_private_constructor_generated_by_phpspec(): void
+    {
+        $filename = $this->getFixtureFilename();
+
+        $resource = $this->prophesize(Resource::class);
+        $resource->getSrcFilename()->willReturn($filename);
+        $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
+        $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+        $resource->getSpecFilename()->willReturn('spec/Vendor/Project/MyClassSpec.php');
+
+        $this->constructorGenerator->generate($resource->reveal(), [
+            'name' => '__construct',
+            'arguments' => [
+                new \DateTime(),
+            ],
+        ]);
+
+        $this->assertExpectedCode($filename);
+    }
+
+    /**
+     * @test
+     */
+    public function it_leaves_the_file_as_it_is_when_it_already_has_a_constructor(): void
+    {
+        $filename = $this->getFixtureFilename();
+
+        $resource = $this->prophesize(Resource::class);
+        $resource->getSrcFilename()->willReturn($filename);
+        $resource->getSrcNamespace()->willReturn(self::NAME_SPACE);
+        $resource->getSrcClassname()->willReturn(self::CLASS_NAME);
+        $resource->getSpecFilename()->willReturn('spec/Vendor/Project/MyClassSpec.php');
+
+        $this->constructorGenerator->generate($resource->reveal(), [
+            'name' => '__construct',
+            'arguments' => [
+                new \DateTime(),
+            ],
+        ]);
+
+        $this->assertExpectedCode($filename);
+    }
 }

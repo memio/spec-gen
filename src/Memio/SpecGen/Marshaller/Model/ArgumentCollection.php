@@ -20,9 +20,13 @@ class ArgumentCollection
     /** @var Argument[] */
     private array $arguments = [];
 
-    public function add(string $type, string $name): void
+    public function add(string $type, string $name, ?string $defaultValue = null): void
     {
-        $this->arguments[] = new Argument($type, $name);
+        $argument = new Argument($type, $name);
+        if (null !== $defaultValue) {
+            $argument->setDefaultValue($defaultValue);
+        }
+        $this->arguments[] = $argument;
     }
 
     /**

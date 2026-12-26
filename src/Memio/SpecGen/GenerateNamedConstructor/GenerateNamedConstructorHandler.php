@@ -21,6 +21,7 @@ use Memio\SpecGen\CommandBus\Command;
 use Memio\SpecGen\CommandBus\CommandHandler;
 use Memio\SpecGen\GenerateMethod\GeneratedMethod;
 use Memio\SpecGen\Marshaller\Service\ClassImporter;
+use Memio\SpecGen\Marshaller\Service\ClassParser;
 use Memio\SpecGen\Marshaller\VariableArgumentMarshaller;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
@@ -30,6 +31,7 @@ class GenerateNamedConstructorHandler implements CommandHandler
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly VariableArgumentMarshaller $variableArgumentMarshaller,
         private readonly ClassImporter $classImporter,
+        private readonly ClassParser $classParser,
     ) {
     }
 
@@ -40,6 +42,9 @@ class GenerateNamedConstructorHandler implements CommandHandler
 
     public function handle(Command $command): void
     {
+        if (null !== $this->classParser->parse($command->fileName)?->getMethod($command->methodName)) {
+            return;
+        }
         $method = (new Method($command->methodName))
             ->makeStatic()
             ->setReturnType('self')
@@ -66,7 +71,8 @@ class GenerateNamedConstructorHandler implements CommandHandler
             return '        return new self();';
         }
         $constructor = new \ReflectionMethod($class, '__construct');
-        if ($constructor->getNumberOfRequiredParameters() !== count($arguments)) {
+        $count = count($arguments);
+        if ($count < $constructor->getNumberOfRequiredParameters() || $count > $constructor->getNumberOfParameters()) {
             return "        throw new \\BadMethodCallException('Mismatch between the number of arguments of the factory method and constructor');";
         }
         $variables = array_map(static fn (Argument $argument): string => '$'.$argument->name, $arguments);

@@ -105,6 +105,7 @@ class MemioSpecGenExtension implements Extension
             $container->get('memio_spec_gen.event_dispatcher'),
             $container->get('memio_spec_gen.variable_argument_marshaller'),
             $container->get('memio_spec_gen.class_importer'),
+            new Marshaller\Service\ClassParser(),
         );
         $commandBus->addCommandHandler($generateConstructorHandler);
     }
@@ -129,7 +130,8 @@ class MemioSpecGenExtension implements Extension
             $container->get('memio_spec_gen.variable_argument_marshaller'),
             new Marshaller\Service\ReturnTypeGuesser(),
             $container->get('memio_spec_gen.class_importer'),
-            new Marshaller\Service\DefaultReturnGuesser(),
+            new Marshaller\Service\ClassParser(),
+            new Marshaller\Service\DefaultValueGuesser(),
         );
         $commandBus->addCommandHandler($generateMethodHandler);
 
@@ -137,6 +139,7 @@ class MemioSpecGenExtension implements Extension
             $container->get('memio_spec_gen.event_dispatcher'),
             $container->get('memio_spec_gen.variable_argument_marshaller'),
             $container->get('memio_spec_gen.class_importer'),
+            new Marshaller\Service\ClassParser(),
         );
         $commandBus->addCommandHandler($generateNamedConstructorHandler);
     }

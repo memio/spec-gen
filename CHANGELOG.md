@@ -1,9 +1,15 @@
 # CHANGELOG
 
-## 0.12.0-alpha5: Nullable arguments
+## 0.12.0-alpha5: Types and default values from all examples
 
 * arguments can now be `null` when an example passes `null`, e.g. `?array $options`
 * `null` arguments are now type hinted from the values of the other examples, instead of `mixed`
+* arguments now have a union type when examples pass different ones, e.g. `float|string $value`
+* arguments that some examples leave out now have a default value, e.g. `int $priority = 0`
+* methods which are always expected to return `null` now have the `void` return type, instead of `mixed`
+* imports are now inserted in alphabetical order
+* fixed imports, properties and a message added for a constructor or method that the class already has
+* fixed constructors not generated when phpspec had already added an empty private one, for a named constructor
 
 ## 0.12.0-alpha4: Trailing commas, multiline constructors
 

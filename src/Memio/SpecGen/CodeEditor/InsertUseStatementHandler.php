@@ -47,6 +47,13 @@ class InsertUseStatementHandler implements CommandHandler
         if ((!$hasAlias && $this->editor->hasBelow($command->file, $namespacePattern, 0)) || $this->editor->hasBelow($command->file, $useStatementPattern, 0)) {
             return;
         }
+        $generatedCode = 'use '.$fullyQualifiedName.';';
+        $nextLineNumber = $this->findNextUseStatement($command->file->getLines(), $fullyQualifiedName);
+        if (null !== $nextLineNumber) {
+            $this->editor->insertAbove($command->file, $generatedCode, $nextLineNumber);
+
+            return;
+        }
         $this->editor->jumpBelow($command->file, self::CLASS_ENDING, 0);
         if ($this->editor->hasAbove($command->file, self::USE_STATEMENT)) {
             $this->editor->jumpAbove($command->file, self::USE_STATEMENT);
@@ -54,7 +61,32 @@ class InsertUseStatementHandler implements CommandHandler
             $this->editor->jumpAbove($command->file, self::NAME_SPACE);
             $this->editor->insertBelow($command->file, '');
         }
-        $generatedCode = 'use '.$fullyQualifiedName.';';
         $this->editor->insertBelow($command->file, $generatedCode);
+    }
+
+    /**
+     * Finds the first use statement that comes after the new one, in alphabetical order
+     * (the one PHP CS Fixer uses, with functions and constants after classes).
+     *
+     * @param string[] $lines
+     */
+    private function findNextUseStatement(array $lines, string $fullyQualifiedName): ?int
+    {
+        foreach ($lines as $lineNumber => $line) {
+            if (1 !== preg_match('/^use (function |const )?\\\\?([^;{]+)/', $line, $matches)) {
+                continue;
+            }
+            $isAfter = '' !== $matches[1] || strcasecmp($this->toSortable($matches[2]), $this->toSortable($fullyQualifiedName)) > 0;
+            if ($isAfter) {
+                return $lineNumber;
+            }
+        }
+
+        return null;
+    }
+
+    private function toSortable(string $fullyQualifiedName): string
+    {
+        return str_replace('\\', ' ', $fullyQualifiedName);
     }
 }

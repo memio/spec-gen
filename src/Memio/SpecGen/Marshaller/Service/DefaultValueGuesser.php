@@ -15,9 +15,11 @@ namespace Memio\SpecGen\Marshaller\Service;
 
 /**
  * PHP throws a `TypeError` when a method with a return type returns nothing.
- * With a default value, phpspec tells what it expected instead.
+ * With an empty value, phpspec tells what it expected instead.
+ *
+ * It's also the default value of the arguments that some examples leave out.
  */
-class DefaultReturnGuesser
+class DefaultValueGuesser
 {
     private const VALUES = [
         'static' => '$this',
@@ -30,17 +32,17 @@ class DefaultReturnGuesser
     ];
 
     /**
-     * @return string|null null if nothing should or can be returned (e.g. we don't know how to create an object)
+     * @return string|null null if there's none (e.g. we don't know how to create an object)
      */
-    public function guess(string $returnType): ?string
+    public function guess(string $type): ?string
     {
-        $types = explode('|', $returnType);
-        if (str_starts_with($returnType, '?') || [] !== array_intersect(['mixed', 'null'], $types)) {
+        $types = explode('|', $type);
+        if (str_starts_with($type, '?') || [] !== array_intersect(['mixed', 'null'], $types)) {
             return 'null';
         }
-        foreach ($types as $type) {
-            if (isset(self::VALUES[$type])) {
-                return self::VALUES[$type];
+        foreach ($types as $name) {
+            if (isset(self::VALUES[$name])) {
+                return self::VALUES[$name];
             }
         }
 

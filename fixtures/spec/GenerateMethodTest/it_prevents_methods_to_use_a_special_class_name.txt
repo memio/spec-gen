@@ -8,6 +8,6 @@ class MyClassSpec extends ObjectBehavior
 {
     function it_calls_my_method()
     {
-        $this->myMethod();
+        $this->myMethod('string', 1.1, 1, true);
     }
 }

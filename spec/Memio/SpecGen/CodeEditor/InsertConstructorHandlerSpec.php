@@ -50,7 +50,24 @@ class InsertConstructorHandlerSpec extends ObjectBehavior
         $insertConstructor = new InsertConstructor($file->getWrappedObject(), $method->getWrappedObject());
 
         $editor->hasBelow($file, InsertConstructorHandler::CONSTRUCTOR, 0)->willReturn(true);
+        $file->getLines()->willReturn(['class MyClass', '{', '    public function __construct()', '    {', '    }', '}']);
         $prettyPrinter->generateCode($method)->shouldNotBeCalled();
+
+        $this->handle($insertConstructor);
+    }
+
+    function it_replaces_the_empty_private_constructor_generated_by_phpspec(
+        Editor $editor,
+        File $file,
+        Method $method,
+        PrettyPrinter $prettyPrinter,
+    ): void {
+        $insertConstructor = new InsertConstructor($file->getWrappedObject(), $method->getWrappedObject());
+
+        $editor->hasBelow($file, InsertConstructorHandler::CONSTRUCTOR, 0)->willReturn(true);
+        $file->getLines()->willReturn(['class MyClass', '{', '    private function __construct()', '    {', '    }', '}']);
+        $prettyPrinter->generateCode($method)->willReturn(self::GENERATED_CODE);
+        $file->setLines(['class MyClass', '{', self::GENERATED_CODE, '}'])->shouldBeCalled();
 
         $this->handle($insertConstructor);
     }

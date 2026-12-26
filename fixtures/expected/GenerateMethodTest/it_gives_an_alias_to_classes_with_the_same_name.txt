@@ -2,8 +2,8 @@
 
 namespace Vendor\Project;
 
-use Vendor\Other\DateTimeInterface;
 use DateTimeInterface as BaseDateTimeInterface;
+use Vendor\Other\DateTimeInterface;
 
 class MyClass
 {

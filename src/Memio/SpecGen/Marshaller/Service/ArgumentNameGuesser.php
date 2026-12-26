@@ -50,7 +50,7 @@ class ArgumentNameGuesser
     ];
 
     public function __construct(
-        private readonly SpecificationParser $specificationParser = new SpecificationParser(),
+        private readonly ClassParser $classParser = new ClassParser(),
         private readonly ArgumentFinder $argumentFinder = new ArgumentFinder(),
     ) {
     }
@@ -61,7 +61,7 @@ class ArgumentNameGuesser
     public function guess(string $specFilename, string $methodName): array
     {
         $counts = [];
-        foreach ($this->argumentFinder->find($this->specificationParser->parse($specFilename), $methodName) as [$arguments]) {
+        foreach ($this->argumentFinder->find($this->classParser->parse($specFilename), $methodName) as [$arguments]) {
             foreach ($arguments as $position => $value) {
                 $name = $this->findName($value);
                 if (null !== $name) {

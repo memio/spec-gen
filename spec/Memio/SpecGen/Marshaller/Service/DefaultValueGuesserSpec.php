@@ -15,7 +15,7 @@ namespace spec\Memio\SpecGen\Marshaller\Service;
 
 use PhpSpec\ObjectBehavior;
 
-class DefaultReturnGuesserSpec extends ObjectBehavior
+class DefaultValueGuesserSpec extends ObjectBehavior
 {
     function it_returns_an_empty_value(): void
     {

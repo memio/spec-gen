@@ -211,11 +211,21 @@ class ReturnTypeGuesserSpec extends ObjectBehavior
         ), 'myMethod')->shouldReturn('mixed');
     }
 
-    function it_guesses_from_only_null(): void
+    function it_guesses_void_when_all_examples_expect_null(): void
     {
         $this->guess($this->specificationWith(
             <<<'PHP'
                 $this->myMethod()->shouldReturn(null);
+                PHP,
+        ), 'myMethod')->shouldReturn('void');
+    }
+
+    function it_does_not_guess_void_when_an_example_uses_the_value_in_an_unknown_way(): void
+    {
+        $this->guess($this->specificationWith(
+            <<<'PHP'
+                $this->myMethod()->shouldReturn(null);
+                $this->myMethod()->shouldBeEncrypted();
                 PHP,
         ), 'myMethod')->shouldReturn('mixed');
     }

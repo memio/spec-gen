@@ -21,6 +21,7 @@ use Memio\SpecGen\CommandBus\CommandHandler;
 class InsertConstructorHandler implements CommandHandler
 {
     public const CONSTRUCTOR = '/function __construct\(/';
+    public const PLACEHOLDER = '/^    private function __construct\(\)\R    \{\R    \}$/m';
     public const METHOD = '/^    public function /';
     public const CLASS_ENDING = '/^}$/';
 
@@ -38,6 +39,8 @@ class InsertConstructorHandler implements CommandHandler
     public function handle(Command $command): void
     {
         if ($this->editor->hasBelow($command->file, self::CONSTRUCTOR, 0)) {
+            $this->replacePlaceholder($command);
+
             return;
         }
         if ($this->editor->hasBelow($command->file, self::METHOD, 0)) {
@@ -53,5 +56,16 @@ class InsertConstructorHandler implements CommandHandler
         if ('{' !== $line && '' !== $line) {
             $this->editor->insertBelow($command->file, '');
         }
+    }
+
+    private function replacePlaceholder(InsertConstructor $command): void
+    {
+        $code = implode("\n", $command->file->getLines());
+        if (1 !== preg_match(self::PLACEHOLDER, $code)) {
+            return;
+        }
+        $generatedCode = $this->prettyPrinter->generateCode($command->method);
+        $code = (string) preg_replace_callback(self::PLACEHOLDER, static fn (): string => $generatedCode, $code, 1);
+        $command->file->setLines(explode("\n", $code));
     }
 }

@@ -1,0 +1,15 @@
+<?php
+
+namespace Vendor\Project;
+
+class MyClass
+{
+    private function __construct()
+    {
+    }
+
+    public static function fromRow(): self
+    {
+        return new self();
+    }
+}

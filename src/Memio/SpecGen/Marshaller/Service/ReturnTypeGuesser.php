@@ -26,6 +26,7 @@ use PhpParser\NodeFinder;
  * + `$this->getUser()->shouldReturn($user)`: the type hint of `$user`
  * + `$this->getUser()->shouldHaveType(User::class)`: a `User`
  * + `$this->save($user);`: nothing, so void
+ * + `$this->save($user)->shouldReturn(null);`: void too, if it's the same in all examples
  *
  * When examples disagree we get a union, and when we can't tell we get `mixed`.
  */
@@ -88,7 +89,7 @@ class ReturnTypeGuesser
     ];
 
     public function __construct(
-        private readonly SpecificationParser $specificationParser = new SpecificationParser(),
+        private readonly ClassParser $classParser = new ClassParser(),
         private readonly ValueTypeGuesser $valueTypeGuesser = new ValueTypeGuesser(),
     ) {
     }
@@ -99,13 +100,14 @@ class ReturnTypeGuesser
         if (isset(self::MAGIC_METHODS[$methodName])) {
             return self::MAGIC_METHODS[$methodName];
         }
-        $specification = $this->specificationParser->parse($specFilename);
+        $specification = $this->classParser->parse($specFilename);
         if (null === $specification) {
             return ValueTypeGuesser::UNKNOWN;
         }
 
         $types = [];
         $isValueUsed = false;
+        $isAlwaysNull = true;
         foreach ($specification->getMethods() as $example) {
             foreach ($this->findCalls($example, $methodName) as $call) {
                 foreach ($this->findUsages($call, $example) as $usage) {
@@ -113,11 +115,17 @@ class ReturnTypeGuesser
                         continue;
                     }
                     $isValueUsed = true;
-                    $types = [...$types, ...$this->guessFromUsage($usage, $example, $specification)];
+                    if ($usage instanceof Expr\Assign && $usage->expr === $call) {
+                        continue;
+                    }
+                    $usageTypes = $this->guessFromUsage($usage, $example, $specification);
+                    $isAlwaysNull = $isAlwaysNull && ['null'] === $usageTypes;
+                    $types = [...$types, ...$usageTypes];
                 }
             }
         }
-        if (!$isValueUsed) {
+        // A method without return type hint nor `return` gives `null`
+        if (!$isValueUsed || ([] !== $types && $isAlwaysNull)) {
             return 'void';
         }
 

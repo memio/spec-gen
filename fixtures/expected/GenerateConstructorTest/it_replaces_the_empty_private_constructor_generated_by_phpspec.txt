@@ -1,0 +1,18 @@
+<?php
+
+namespace Vendor\Project;
+
+use DateTimeInterface;
+
+class MyClass
+{
+    public function __construct(
+        private readonly DateTimeInterface $dateTime,
+    ) {
+    }
+
+    public static function fromRow(): self
+    {
+        return new self();
+    }
+}

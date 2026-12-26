@@ -31,9 +31,41 @@ class ArgumentFinder
     public function find(?Stmt\Class_ $specification, string $methodName): array
     {
         $found = [];
+        foreach ($this->findCalls($specification, $methodName) as [$items, $example]) {
+            $found[] = [$this->findValues($items), $example];
+        }
+
+        return $found;
+    }
+
+    /**
+     * @return int|null how many arguments all the calls have at least, null if we can't tell
+     */
+    public function countRequired(?Stmt\Class_ $specification, string $methodName): ?int
+    {
+        $counts = [];
+        foreach ($this->findCalls($specification, $methodName) as [$items]) {
+            // Otherwise there's an argument that we can't read, e.g. `...$arguments`
+            if (count($items) === count($this->findValues($items))) {
+                $counts[] = count($items);
+            }
+        }
+
+        return [] === $counts ? null : min($counts);
+    }
+
+    /**
+     * @return array<int, array{array<Arg|Node|null>, Stmt\ClassMethod}>
+     */
+    private function findCalls(?Stmt\Class_ $specification, string $methodName): array
+    {
+        $found = [];
         foreach ($specification?->getMethods() ?? [] as $example) {
             foreach ((new NodeFinder())->findInstanceOf($example, Expr\MethodCall::class) as $call) {
-                $found[] = [$this->findArguments($call, strtolower($methodName)), $example];
+                $items = $this->findItems($call, strtolower($methodName));
+                if (null !== $items) {
+                    $found[] = [$items, $example];
+                }
             }
         }
 
@@ -41,24 +73,25 @@ class ArgumentFinder
     }
 
     /**
-     * @return Expr[] what the call passes to the method, empty if it calls another one
+     * @return array<Arg|Node|null>|null what the call passes to the method, null if we can't tell or if it calls another one
      */
-    private function findArguments(Expr\MethodCall $call, string $methodName): array
+    private function findItems(Expr\MethodCall $call, string $methodName): ?array
     {
         if (!$call->name instanceof Node\Identifier || $call->isFirstClassCallable()) {
-            return [];
+            return null;
         }
         $name = $call->name->toLowerString();
         $arguments = $call->getArgs();
         // `during('check', [$cookie])` and `beConstructedThrough('fromRow', [$row])`
         if (in_array($name, ['during', 'beconstructedthrough'], true)) {
             $calledMethod = $arguments[0]->value ?? null;
-            $list = $arguments[1]->value ?? null;
-            $isCalled = $calledMethod instanceof Scalar\String_
-                && $methodName === strtolower($calledMethod->value)
-                && $list instanceof Expr\Array_;
+            $isCalled = $calledMethod instanceof Scalar\String_ && $methodName === strtolower($calledMethod->value);
+            if (!$isCalled) {
+                return null;
+            }
+            $list = $arguments[1]->value ?? new Expr\Array_();
 
-            return $isCalled ? $this->findValues($list->items) : [];
+            return $list instanceof Expr\Array_ ? $list->items : null;
         }
         $isOnObject = $call->var instanceof Expr\Variable && 'this' === $call->var->name;
         $names = $isOnObject
@@ -68,7 +101,7 @@ class ArgumentFinder
             $names = ['beconstructedwith'];
         }
 
-        return in_array($name, $names, true) ? $this->findValues($arguments) : [];
+        return in_array($name, $names, true) ? $arguments : null;
     }
 
     /**

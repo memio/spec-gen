@@ -19,6 +19,7 @@ use Memio\SpecGen\Fixtures\Types\WithProperty;
 use Memio\SpecGen\GenerateConstructor\GenerateConstructor;
 use Memio\SpecGen\GenerateConstructor\GeneratedConstructor;
 use Memio\SpecGen\Marshaller\Service\ClassImporter;
+use Memio\SpecGen\Marshaller\Service\ClassParser;
 use Memio\SpecGen\Marshaller\VariableArgumentMarshaller;
 use PhpSpec\ObjectBehavior;
 use Prophecy\Argument;
@@ -33,7 +34,7 @@ class GenerateConstructorHandlerSpec extends ObjectBehavior
 
     function let(EventDispatcherInterface $eventDispatcher, VariableArgumentMarshaller $variableArgumentMarshaller): void
     {
-        $this->beConstructedWith($eventDispatcher, $variableArgumentMarshaller, new ClassImporter());
+        $this->beConstructedWith($eventDispatcher, $variableArgumentMarshaller, new ClassImporter(), new ClassParser());
     }
 
     function it_is_a_command_handler(): void

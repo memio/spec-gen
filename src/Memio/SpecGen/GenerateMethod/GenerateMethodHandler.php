@@ -19,7 +19,8 @@ use Memio\Model\Objekt;
 use Memio\SpecGen\CommandBus\Command;
 use Memio\SpecGen\CommandBus\CommandHandler;
 use Memio\SpecGen\Marshaller\Service\ClassImporter;
-use Memio\SpecGen\Marshaller\Service\DefaultReturnGuesser;
+use Memio\SpecGen\Marshaller\Service\ClassParser;
+use Memio\SpecGen\Marshaller\Service\DefaultValueGuesser;
 use Memio\SpecGen\Marshaller\Service\ReturnTypeGuesser;
 use Memio\SpecGen\Marshaller\VariableArgumentMarshaller;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -31,7 +32,8 @@ class GenerateMethodHandler implements CommandHandler
         private readonly VariableArgumentMarshaller $variableArgumentMarshaller,
         private readonly ReturnTypeGuesser $returnTypeGuesser,
         private readonly ClassImporter $classImporter,
-        private readonly DefaultReturnGuesser $defaultReturnGuesser,
+        private readonly ClassParser $classParser,
+        private readonly DefaultValueGuesser $defaultValueGuesser,
     ) {
     }
 
@@ -42,6 +44,9 @@ class GenerateMethodHandler implements CommandHandler
 
     public function handle(Command $command): void
     {
+        if (null !== $this->classParser->parse($command->fileName)?->getMethod($command->methodName)) {
+            return;
+        }
         $method = new Method($command->methodName);
         $file = (new File($command->fileName))
             ->setStructure(
@@ -56,7 +61,7 @@ class GenerateMethodHandler implements CommandHandler
         }
         $returnType = $this->returnTypeGuesser->guess($command->specFileName, $command->methodName);
         $method->setReturnType($this->classImporter->import($file, $returnType));
-        $defaultReturn = $this->defaultReturnGuesser->guess($returnType);
+        $defaultReturn = $this->defaultValueGuesser->guess($returnType);
         if (null !== $defaultReturn) {
             $method->setBody('        return '.$defaultReturn.';');
         }

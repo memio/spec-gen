@@ -80,6 +80,7 @@ class InsertUseStatementHandlerSpec extends ObjectBehavior
 
         $editor->hasBelow($file, self::NAME_SPACE_PATTERN, 0)->willReturn(false);
         $editor->hasBelow($file, self::USE_STATEMENT_PATTERN, 0)->willReturn(false);
+        $file->getLines()->willReturn([]);
         $editor->jumpBelow($file, InsertUseStatementHandler::CLASS_ENDING, 0)->shouldBeCalled();
         $editor->hasAbove($file, InsertUseStatementHandler::USE_STATEMENT)->willReturn(false);
         $editor->jumpAbove($file, InsertUseStatementHandler::NAME_SPACE)->shouldBeCalled();
@@ -98,10 +99,41 @@ class InsertUseStatementHandlerSpec extends ObjectBehavior
 
         $editor->hasBelow($file, self::NAME_SPACE_PATTERN, 0)->willReturn(false);
         $editor->hasBelow($file, self::USE_STATEMENT_PATTERN, 0)->willReturn(false);
+        $file->getLines()->willReturn([]);
         $editor->jumpBelow($file, InsertUseStatementHandler::CLASS_ENDING, 0)->shouldBeCalled();
         $editor->hasAbove($file, InsertUseStatementHandler::USE_STATEMENT)->willReturn(true);
         $editor->jumpAbove($file, InsertUseStatementHandler::USE_STATEMENT)->shouldBeCalled();
         $editor->insertBelow($file, self::USE_STATEMENT)->shouldBeCalled();
+
+        $this->handle($insertUseStatement);
+    }
+
+    function it_inserts_use_statement_in_alphabetical_order(
+        Editor $editor,
+        File $file,
+    ): void {
+        $fullyQualifiedName = new FullyQualifiedName(self::FULLY_QUALIFIED_NAME);
+        $insertUseStatement = new InsertUseStatement($file->getWrappedObject(), $fullyQualifiedName);
+
+        $editor->hasBelow($file, self::NAME_SPACE_PATTERN, 0)->willReturn(false);
+        $editor->hasBelow($file, self::USE_STATEMENT_PATTERN, 0)->willReturn(false);
+        $file->getLines()->willReturn(['<?php', 'use ArrayObject;', 'use Vendor\Project\Address;', 'use Vendor\ProjectB\Address;', 'use function strlen;']);
+        $editor->insertAbove($file, self::USE_STATEMENT, 3)->shouldBeCalled();
+
+        $this->handle($insertUseStatement);
+    }
+
+    function it_inserts_use_statement_before_functions(
+        Editor $editor,
+        File $file,
+    ): void {
+        $fullyQualifiedName = new FullyQualifiedName(self::FULLY_QUALIFIED_NAME);
+        $insertUseStatement = new InsertUseStatement($file->getWrappedObject(), $fullyQualifiedName);
+
+        $editor->hasBelow($file, self::NAME_SPACE_PATTERN, 0)->willReturn(false);
+        $editor->hasBelow($file, self::USE_STATEMENT_PATTERN, 0)->willReturn(false);
+        $file->getLines()->willReturn(['<?php', 'use ArrayObject;', 'use function array_map;']);
+        $editor->insertAbove($file, self::USE_STATEMENT, 2)->shouldBeCalled();
 
         $this->handle($insertUseStatement);
     }

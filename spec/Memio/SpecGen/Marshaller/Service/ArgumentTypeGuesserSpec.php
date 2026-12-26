@@ -66,6 +66,27 @@ class ArgumentTypeGuesserSpec extends ObjectBehavior
         $this->guess([null], $this->filename, 'check')->shouldBe(['int|string|null']);
     }
 
+    function it_has_all_the_types_that_examples_pass(): void
+    {
+        $this->givenExample('$this->check(0.5, 1, "a"); $this->check("a", 0.5, new \DateTime()); $this->check(null, 2, "b");');
+
+        $this->guess([0.5, 1, 'a'], $this->filename, 'check')->shouldBe(['float|string|null', 'float', 'string|DateTimeInterface']);
+    }
+
+    function it_keeps_the_type_of_objects(): void
+    {
+        $this->givenExample('$this->check(new \DateTime()); $this->check(new \ArrayObject());');
+
+        $this->guess([new \DateTime()], $this->filename, 'check')->shouldBe(['DateTimeInterface']);
+    }
+
+    function it_has_the_arguments_that_only_other_examples_pass(): void
+    {
+        $this->givenExample('$this->check("a"); $this->check("a", 42);');
+
+        $this->guess(['a'], $this->filename, 'check')->shouldBe(['string', 'int']);
+    }
+
     function it_is_mixed_when_there_is_nothing_else_than_null(): void
     {
         $this->givenExample('$this->check(null);');
