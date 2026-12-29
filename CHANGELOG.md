@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 0.13.1: Redaktilo 3
+
+* allowed Redaktilo 3
+
 ## 0.13.0: phpspec 8, PHP 8.4 to 8.6
 
 * allowed phpspec 8, which supports PHP 8.2 to 8.6 (phpspec 7.6 is still allowed)
